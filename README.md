@@ -1,5 +1,7 @@
 # Secret Santa — سكرت سنتا 🎄🎁
 
+🌐 **Live Website (GitHub Pages):** https://mohamedmondy-ops.github.io/secret-santa-christmas/
+
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMohamedMondy-ops%2Fsecret-santa-christmas&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,SUPABASE_SERVICE_ROLE_KEY,APP_SECRET&project-name=secret-santa-christmas)
 
 تطبيق **سكرت سنتا (Secret Santa)** بأجواء الكريسمس لقرعة هدايا عشوائية من شيت الأسماء بحساب خاص (`username` + `password`) لكل مشارك وخصوصية تامة 100%.
