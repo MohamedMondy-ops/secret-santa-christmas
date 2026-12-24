@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Gift, Globe, Snowflake, Sparkles, FileSpreadsheet } from "lucide-react";
+import { Gift, Globe, Snowflake, Sparkles, Shield, UserPlus } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 
 export function Navbar() {
@@ -11,6 +11,7 @@ export function Navbar() {
   const { t, toggleLang, snowEnabled, toggleSnow } = useLanguage();
 
   const isOrganizer = pathname.startsWith("/organizer");
+  const isRegister = pathname.startsWith("/register");
 
   return (
     <header className="navbar-wrap">
@@ -26,15 +27,25 @@ export function Navbar() {
         </Link>
 
         <nav className="nav-center" aria-label="Main navigation">
-          <Link href="/" className={`nav-link ${!isOrganizer ? "active" : ""}`}>
+          <Link
+            href="/"
+            className={`nav-link ${!isOrganizer && !isRegister ? "active" : ""}`}
+          >
             <Sparkles size={16} />
             <span>{t.navParticipant}</span>
+          </Link>
+          <Link
+            href="/register"
+            className={`nav-link ${isRegister ? "active" : ""}`}
+          >
+            <UserPlus size={16} />
+            <span>{t.navForm}</span>
           </Link>
           <Link
             href="/organizer"
             className={`nav-link ${isOrganizer ? "active" : ""}`}
           >
-            <FileSpreadsheet size={16} />
+            <Shield size={16} />
             <span>{t.navOrganizer}</span>
           </Link>
         </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Check,
@@ -78,11 +79,26 @@ interface AdminEventSummary {
   }>;
 }
 
+const DRAFT_KEY = "ss_next_draft_participants_v1";
+
+function loadDraftParticipants(): ParsedParticipant[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function OrganizerPage() {
   const { t, lang } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<"create" | "manage">("create");
+  const [inputMode, setInputMode] = useState<"excel" | "form" | "paste">("excel");
   const [storageMode, setStorageMode] = useState<"supabase" | "local" | null>(null);
 
   // Create Draw Form State
@@ -93,7 +109,9 @@ export default function OrganizerPage() {
   const [description, setDescription] = useState("");
   const [preventMutualPairs, setPreventMutualPairs] = useState(true);
 
-  const [participants, setParticipants] = useState<ParsedParticipant[]>([]);
+  const [participants, setParticipants] = useState<ParsedParticipant[]>(() =>
+    loadDraftParticipants()
+  );
   const [isDragging, setIsDragging] = useState(false);
   const [sheetInfoMsg, setSheetInfoMsg] = useState<string | null>(null);
   const [googleUrl, setGoogleUrl] = useState("");
@@ -101,6 +119,15 @@ export default function OrganizerPage() {
   const [manualText, setManualText] = useState("");
   const [newRowName, setNewRowName] = useState("");
   const [newRowNote, setNewRowNote] = useState("");
+  const [newRowWishlist, setNewRowWishlist] = useState("");
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(participants));
+    } catch {
+      // ignore
+    }
+  }, [participants]);
 
   const [submitting, setSubmitting] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
@@ -261,10 +288,15 @@ export default function OrganizerPage() {
     const cleanName = newRowName.trim();
     if (!cleanName) return;
     mergeParticipants([
-      { displayName: cleanName, note: newRowNote.trim(), wishlist: "" },
+      {
+        displayName: cleanName,
+        note: newRowNote.trim(),
+        wishlist: newRowWishlist.trim(),
+      },
     ]);
     setNewRowName("");
     setNewRowNote("");
+    setNewRowWishlist("");
   };
 
   const handleRemoveParticipant = (idx: number) => {
@@ -541,78 +573,170 @@ export default function OrganizerPage() {
               </button>
             </div>
 
-            <div
-              id="sheet-dropzone"
-              className={`dropzone ${isDragging ? "dragging" : ""}`}
-              onClick={() => fileInputRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setIsDragging(true);
-              }}
-              onDragLeave={() => setIsDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setIsDragging(false);
-                const file = e.dataTransfer.files?.[0];
-                if (file) handleFile(file);
-              }}
-            >
-              <input
-                ref={fileInputRef}
-                id="sheet-file-input"
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                style={{ display: "none" }}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleFile(file);
-                  e.target.value = "";
-                }}
-              />
-              <div className="dropzone-icon">
-                <Upload size={24} />
-              </div>
-              <p className="dropzone-title">{t.dropzoneTitle}</p>
-              <p className="dropzone-sub">{t.dropzoneSub}</p>
-            </div>
-
-            {/* Google Sheets Import Row */}
-            <div className="import-row" style={{ marginTop: 16 }}>
-              <input
-                id="google-sheet-url-input"
-                type="url"
-                dir="auto"
-                className="field-input"
-                placeholder={t.googleSheetPlaceholder}
-                value={googleUrl}
-                onChange={(e) => setGoogleUrl(e.target.value)}
-              />
+            <div className="tabs-bar" role="tablist" style={{ marginBottom: 16 }}>
               <button
                 type="button"
-                id="import-google-sheet-btn"
-                className="btn btn-pine"
-                disabled={importingGoogle || !googleUrl.trim()}
-                onClick={handleGoogleImport}
+                role="tab"
+                aria-selected={inputMode === "excel"}
+                className={`tab-btn ${inputMode === "excel" ? "active" : ""}`}
+                onClick={() => setInputMode("excel")}
               >
-                <Link2 size={16} />
-                <span>{importingGoogle ? t.importingGoogle : t.importGoogleBtn}</span>
+                <FileSpreadsheet size={15} />
+                <span>{t.modeExcelTab}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={inputMode === "form"}
+                className={`tab-btn ${inputMode === "form" ? "active" : ""}`}
+                onClick={() => setInputMode("form")}
+              >
+                <Users size={15} />
+                <span>{t.modeFormTab}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={inputMode === "paste"}
+                className={`tab-btn ${inputMode === "paste" ? "active" : ""}`}
+                onClick={() => setInputMode("paste")}
+              >
+                <Plus size={15} />
+                <span>{t.modePasteTab}</span>
               </button>
             </div>
 
-            {/* Quick Manual Paste */}
-            <details style={{ marginTop: 16 }}>
-              <summary
-                style={{
-                  cursor: "pointer",
-                  fontSize: "0.9rem",
-                  fontWeight: 700,
-                  color: "var(--gold-300)",
-                  padding: "6px 0",
-                }}
-              >
-                {t.manualPasteLabel}
-              </summary>
-              <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+            {inputMode === "excel" && (
+              <>
+                <div
+                  id="sheet-dropzone"
+                  className={`dropzone ${isDragging ? "dragging" : ""}`}
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file) handleFile(file);
+                  }}
+                >
+                  <input
+                    ref={fileInputRef}
+                    id="sheet-file-input"
+                    type="file"
+                    accept=".xlsx,.xls,.csv"
+                    style={{ display: "none" }}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFile(file);
+                      e.target.value = "";
+                    }}
+                  />
+                  <div className="dropzone-icon">
+                    <Upload size={24} />
+                  </div>
+                  <p className="dropzone-title">{t.dropzoneTitle}</p>
+                  <p className="dropzone-sub">{t.dropzoneSub}</p>
+                </div>
+
+                {/* Google Sheets Import Row */}
+                <div className="import-row" style={{ marginTop: 16 }}>
+                  <input
+                    id="google-sheet-url-input"
+                    type="url"
+                    dir="auto"
+                    className="field-input"
+                    placeholder={t.googleSheetPlaceholder}
+                    value={googleUrl}
+                    onChange={(e) => setGoogleUrl(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    id="import-google-sheet-btn"
+                    className="btn btn-pine"
+                    disabled={importingGoogle || !googleUrl.trim()}
+                    onClick={handleGoogleImport}
+                  >
+                    <Link2 size={16} />
+                    <span>{importingGoogle ? t.importingGoogle : t.importGoogleBtn}</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            {inputMode === "form" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                <div className="alert-banner alert-gold" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
+                  <span>
+                    {lang === "ar"
+                      ? "افتح صفحة فورم التسجيل لإضافة المشاركين واحداً تلو الآخر أو أضفهم من الفورم السريع أدناه:"
+                      : "Open the Registration Form page for sign-ups, or add participants right below:"}
+                  </span>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button
+                      type="button"
+                      className="btn btn-gold btn-sm"
+                      onClick={() =>
+                        copyText(
+                          "formLink",
+                          `${typeof window !== "undefined" ? window.location.origin : ""}/register`
+                        )
+                      }
+                    >
+                      {copiedId === "formLink" ? <Check size={14} /> : <Copy size={14} />}
+                      <span>{copiedId === "formLink" ? t.copiedLabel : t.copyFormLinkBtn}</span>
+                    </button>
+                    <Link href="/register" className="btn btn-pine btn-sm">
+                      <span>{t.openFormNowBtn}</span>
+                    </Link>
+                  </div>
+                </div>
+
+                <div className="form-grid-2">
+                  <input
+                    id="quick-add-name"
+                    type="text"
+                    className="field-input"
+                    placeholder={t.regNamePlaceholder}
+                    value={newRowName}
+                    onChange={(e) => setNewRowName(e.target.value)}
+                  />
+                  <input
+                    id="quick-add-note"
+                    type="text"
+                    className="field-input"
+                    placeholder={t.regDeptPlaceholder}
+                    value={newRowNote}
+                    onChange={(e) => setNewRowNote(e.target.value)}
+                  />
+                </div>
+                <div className="import-row">
+                  <input
+                    type="text"
+                    className="field-input"
+                    placeholder={t.regWishlistPlaceholder}
+                    value={newRowWishlist}
+                    onChange={(e) => setNewRowWishlist(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    id="quick-add-btn"
+                    className="btn btn-pine"
+                    onClick={handleAddSingleRow}
+                  >
+                    <Plus size={16} />
+                    <span>{t.addRowBtn}</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {inputMode === "paste" && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
                 <textarea
                   id="manual-names-textarea"
                   className="field-textarea"
@@ -633,7 +757,7 @@ export default function OrganizerPage() {
                   </button>
                 </div>
               </div>
-            </details>
+            )}
 
             {sheetInfoMsg && (
               <div
