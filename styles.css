@@ -1203,6 +1203,81 @@ textarea {
   background: linear-gradient(90deg, transparent, rgba(197, 152, 67, 0.55), transparent);
 }
 
+/* Admin Source Mode Tabs & Registration Form */
+.tabs-bar {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: rgba(8, 21, 17, 0.72);
+  border: 1px solid var(--pine-border);
+  margin-bottom: 18px;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--ink-light-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tab-btn:hover {
+  color: var(--ink-light);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--crimson-500), var(--crimson-700));
+  color: var(--ink-light);
+  box-shadow: 0 4px 14px rgba(159, 27, 46, 0.34);
+}
+
+.form-stage {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-success-card {
+  text-align: center;
+  padding: 36px 28px;
+}
+
+.form-count-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(212, 168, 83, 0.14);
+  border: 1px solid rgba(212, 168, 83, 0.32);
+  color: var(--gold-300);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.admin-form-share-card {
+  padding: 20px;
+  border-radius: var(--radius-md);
+  background: rgba(8, 21, 17, 0.62);
+  border: 1px solid var(--pine-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1fr; gap: 28px; }
   .form-grid-2 { grid-template-columns: 1fr; }

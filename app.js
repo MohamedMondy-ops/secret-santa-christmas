@@ -2,6 +2,7 @@
   "use strict";
 
   const LOCAL_VAULTS_KEY = "ss_pages_encrypted_vaults_v1";
+  const LOCAL_DRAFT_PARTICIPANTS_KEY = "ss_pages_draft_participants_v1";
 
   // ============================================================
   // 1. Bilingual AR/EN Copy
@@ -11,16 +12,17 @@
       brandTitle: "سكرت سنتا",
       brandSub: "هدية الكريسمس السرية",
       navParticipant: "دخول المشاركين",
-      navOrganizer: "تنظيم السحب ورفع الشيت",
+      navForm: "فورم التسجيل",
+      navAdmin: "لوحة الأدمن",
       snowOn: "إيقاف الثلج",
       snowOff: "تشغيل الثلج",
       langToggle: "EN",
       heroTitle: "أجواء الكريسمس تبدأ بهدية غير متوقعة",
       heroSubtitle:
-        "سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها المنظّم لتفتح ظرفك المختوم وتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ ومشفّر بالكامل، ولا أحد يعرف من يحضر له هديته.",
+        "سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها الأدمن لتفتح ظرفك المختوم وتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ ومشفّر بالكامل، ولا أحد يعرف من يحضر له هديته.",
       privacyGuaranteeTitle: "تشفير AES-256 وخصوصية ١٠٠٪",
       privacyGuaranteeBody:
-        "ظرف كل شخص مشفّر بكلمة مروره الخاصة. حتى المنظّم نفسه لا يرى من اختار من!",
+        "ظرف كل شخص مشفّر بكلمة مروره الخاصة. حتى الأدمن نفسه لا يرى من اختار من!",
       loginCardTitle: "افتح ظرف السكرت سنتا",
       loginCardSubtitle: "أدخل بيانات حسابك الشخصي لمعرفة صاحب هديتك",
       inviteLoadedMsg: "تم تحميل ظرفك المختوم! أدخل اسم المستخدم وكلمة المرور لفتحه.",
@@ -33,8 +35,9 @@
       loggingIn: "جاري فك تشفير الظرف...",
       loginError:
         "اسم المستخدم أو كلمة المرور غير صحيحة، أو افتح رابط الدعوة الخاص بك أولاً.",
-      organizerHint: "هل أنت منظّم الاحتفال ومعك شيت الأسماء؟",
-      organizerLink: "ارفع الشيت وابدأ السحب السري",
+      organizerHint: "هل أنت الأدمن أو تريد تسجيل اسمك في الفورم؟",
+      goToFormLink: "سجّل في الفورم",
+      organizerLink: "لوحة الأدمن (رفع Excel)",
       welcomeGreeting: "أهلاً بك يا",
       logoutBtn: "تسجيل الخروج",
       envelopeSealedLabel: "بطاقة سكرت سنتا سرّية ومختومة",
@@ -42,36 +45,70 @@
       envelopeTapHint: "اضغط على الختم الذهبي لكشف اسم الشخص الذي ستشتري له الهدية",
       buyingGiftFor: "أنت السكرت سنتا السري لـ",
       recipientWishlistTitle: "♥ تلميحات هديته المفضلة",
-      recipientNoWishlist: "لم تُضف تلميحات هدية في الشيت لهذا الشخص — فاجئه بذوقك الجميل!",
+      recipientNoWishlist: "لم تُضف تلميحات هدية لهذا الشخص — فاجئه بذوقك الجميل!",
       budgetLabel: "الميزانية المقترحة",
       exchangeDateLabel: "موعد تبادل الهدايا",
       eventNotesLabel: "رسالة المنظّم",
       hideNameBtn: "إخفاء الاسم مؤقتاً",
-      orgTitle: "تنظيم سحب السكرت سنتا",
+      // Registration Form
+      regFormTitle: "فورم التسجيل في السكرت سنتا",
+      regFormSubtitle: "سجّل اسمك وتلميحات هديتك المفضلة لتدخل قرعة هدايا الكريسمس السرية.",
+      registeredSoFarLabel: "المسجّلون حالياً:",
+      regCardTitle: "بطاقة اشتراك سكرت سنتا",
+      regCardSubtitle: "أدخل بياناتك ليتم إضافتك في السحب العشوائي",
+      regNameLabel: "الاسم بالكامل *",
+      regNamePlaceholder: "مثال: سارة أحمد",
+      regDeptLabel: "القسم / الفريق (اختياري)",
+      regDeptPlaceholder: "مثال: التصميم / التسويق",
+      regPhoneLabel: "رقم الواتساب / الموبايل (اختياري - لاستلام بيانات دخولك)",
+      regPhonePlaceholder: "مثال: 01012345678",
+      regWishlistLabel: "تلميحات هديتك المفضلة (اختياري)",
+      regWishlistPlaceholder: "مثال: أحب القهوة المختصة، الشموع المعطرة، أو كتب تطوير الذات...",
+      regWishlistShortPlaceholder: "تلميحات الهدية (اختياري)",
+      regSubmitBtn: "تسجيل في قرعة السكرت سنتا 🎄",
+      regDuplicateErr: "هذا الاسم مسجّل بالفعل في القائمة! أضف اسم الأب أو اللقب للتمييز.",
+      regSendToAdminWaBtn: "إرسال بيانات تسجيلي للأدمن على واتساب",
+      regCopyEntryBtn: "نسخ سطر التسجيل لإرساله للأدمن",
+      regAddAnotherBtn: "تسجيل شخص آخر",
+      regGoToAdminBtn: "الانتقال إلى لوحة الأدمن",
+      // Admin Panel
+      orgTitle: "لوحة الأدمن — إدارة المشاركين والقرعة",
       orgSubtitle:
-        "ارفع شيت الأسماء (Excel أو CSV أو رابط Google Sheets)، ودع النظام يوزّع الهدايا عشوائياً ويُنشئ لكل شخص اسم مستخدم وكلمة مرور ورابط دخول مشفّر — دون أن يظهر لك من اختار من.",
-      storagePages: "GitHub Pages • تشفير AES-256-GCM",
-      uploadSectionTitle: "1. أضف قائمة الأسماء من الشيت",
+        "اختر الطريقة الأسهل لك: ارفع شيت Excel / CSV، أو استقبل المشاركين من فورم التسجيل، ثم أجرِ القرعة السرية وولّد لكل شخص حسابه — دون أن يظهر لك من اختار من.",
+      storagePages: "لوحة الأدمن • تشفير AES-256-GCM",
+      uploadSectionTitle: "1. إضافة المشاركين (Excel أو فورم التسجيل)",
       downloadSampleBtn: "تحميل شيت Excel تجريبي",
+      modeExcelTab: "رفع شيت Excel / CSV",
+      modeFormTab: "فورم التسجيل",
+      modePasteTab: "لصق سريع",
       dropzoneTitle: "اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار",
-      dropzoneSub: "يدعم .xlsx و .xls و .csv باللغة العربية والإنجليزية",
+      dropzoneSub: "يدعم .xlsx و .xls و .csv (الاسم، القسم، الموبايل، التلميحات)",
       googleSheetPlaceholder: "أو الصق رابط Google Sheets عام (Anyone with the link)...",
       importGoogleBtn: "استيراد الشيت",
       importingGoogle: "جاري الاستيراد...",
-      manualPasteLabel: "أو الصق الأسماء مباشرة (اسم في كل سطر)",
-      manualPastePlaceholder: "محمد مندي\nسارة أحمد\nأحمد طارق\nمريم خالد",
+      adminFormTitle: "استقبال المشاركين عبر فورم التسجيل",
+      adminFormDesc:
+        "يمكنك فتح الفورم مباشرة على هذا الجهاز ليسجّل كل شخص بنفسه، أو مشاركة رابط الفورم مع فريقك ليصل تسجيل كل شخص إليك عبر واتساب وتضيفه بضغطة واحدة.",
+      adminWaPlaceholder: "رقم واتساب الأدمن لاستقبال ردود الفورم (اختياري، مثال: 01012345678)",
+      copyFormLinkBtn: "نسخ رابط الفورم",
+      openFormNowBtn: "فتح الفورم الآن",
+      inlineFormHeading: "أو أضف مشاركاً مباشرة من الفورم السريع:",
+      inlineFormAddBtn: "+ إضافة المشارك للقائمة",
+      pasteModeHint:
+        "الصق الأسماء (اسم في كل سطر) أو الصق سطور ردود الفورم التي أرسلها المشاركون لك (الاسم، القسم، الموبايل، التلميحات):",
+      manualPastePlaceholder:
+        "محمد مندي, الهندسة, 01012345678, قهوة مختصة\nسارة أحمد, التصميم, 01123456789, شموع معطرة\nأحمد طارق, التسويق, , سماعة بلوتوث",
       addManualBtn: "+ إضافة الأسماء للقائمة",
       participantsPreviewTitle: "المشاركون الجاهزون للسحب",
+      exportParticipantsExcelBtn: "تصدير القائمة كـ Excel",
       clearListBtn: "مسح القائمة",
       minParticipantsHint: "يلزم 3 مشاركين على الأقل لإجراء قرعة سرية آمنة.",
       colName: "الاسم",
       colNote: "القسم / ملاحظة",
-      colWishlist: "تلميحات مبدئية",
+      colPhone: "واتساب",
+      colWishlist: "تلميحات الهدية",
       colAction: "حذف",
       colShare: "إرسال الدعوة",
-      addRowNamePlaceholder: "أضف اسماً جديداً...",
-      addRowNotePlaceholder: "القسم (اختياري)",
-      addRowBtn: "+ إضافة",
       settingsSectionTitle: "2. تفاصيل الاحتفال وإطلاق القرعة",
       eventTitleLabel: "اسم الاحتفال / الفريق",
       eventTitlePlaceholder: "مثال: سكرت سنتا كريسمس 2026",
@@ -103,16 +140,17 @@
       brandTitle: "Secret Santa",
       brandSub: "Christmas Gift Exchange",
       navParticipant: "Participant Login",
-      navOrganizer: "Organizer & Sheet Upload",
+      navForm: "Registration Form",
+      navAdmin: "Admin Panel",
       snowOn: "Pause Snow",
       snowOff: "Let It Snow",
       langToggle: "عربي",
       heroTitle: "Holiday magic begins with a secret gift",
       heroSubtitle:
-        "Sign in with the username and password from your organizer to unseal your encrypted Secret Santa envelope — completely private, so nobody knows who has them.",
+        "Sign in with the username and password from your admin to unseal your encrypted Secret Santa envelope — completely private, so nobody knows who has them.",
       privacyGuaranteeTitle: "AES-256 Encrypted & 100% Private",
       privacyGuaranteeBody:
-        "Every envelope is encrypted with that person's password. Even the organizer never sees who drew whom.",
+        "Every envelope is encrypted with that person's password. Even the admin never sees who drew whom.",
       loginCardTitle: "Open Your Secret Envelope",
       loginCardSubtitle: "Enter your personal credentials to see who you're gifting",
       inviteLoadedMsg: "Your sealed envelope is ready! Enter your username and password to open it.",
@@ -125,8 +163,9 @@
       loggingIn: "Decrypting your envelope...",
       loginError:
         "Invalid username or password, or please open your personal invite link first.",
-      organizerHint: "Organizing the exchange with a sheet of names?",
-      organizerLink: "Upload sheet & launch the draw",
+      organizerHint: "Are you the admin, or signing up via the form?",
+      goToFormLink: "Register via Form",
+      organizerLink: "Admin Panel (Excel Upload)",
       welcomeGreeting: "Welcome,",
       logoutBtn: "Sign Out",
       envelopeSealedLabel: "Sealed Secret Santa Invitation",
@@ -134,36 +173,70 @@
       envelopeTapHint: "Click the gold wax seal to reveal who you are buying a gift for",
       buyingGiftFor: "You are the Secret Santa for",
       recipientWishlistTitle: "♥ Their Gift Hints & Wishlist",
-      recipientNoWishlist: "No gift hints were included in the sheet — surprise them!",
+      recipientNoWishlist: "No gift hints were included — surprise them!",
       budgetLabel: "Suggested Budget",
       exchangeDateLabel: "Gift Exchange Date",
       eventNotesLabel: "Organizer Note",
       hideNameBtn: "Hide Name",
-      orgTitle: "Host a Secret Santa Draw",
+      // Registration Form
+      regFormTitle: "Secret Santa Registration Form",
+      regFormSubtitle: "Enter your name and gift hints to join the Christmas Secret Santa draw.",
+      registeredSoFarLabel: "Registered so far:",
+      regCardTitle: "Join Secret Santa",
+      regCardSubtitle: "Fill out your info to be included in the random draw",
+      regNameLabel: "Full Name *",
+      regNamePlaceholder: "e.g. Sara Ahmed",
+      regDeptLabel: "Department / Team (optional)",
+      regDeptPlaceholder: "e.g. Design / Marketing",
+      regPhoneLabel: "WhatsApp / Phone (optional - to receive your login)",
+      regPhonePlaceholder: "e.g. 01012345678",
+      regWishlistLabel: "Gift Hints & Wishlist (optional)",
+      regWishlistPlaceholder: "e.g. Specialty coffee, scented candles, cozy scarf...",
+      regWishlistShortPlaceholder: "Gift hints (optional)",
+      regSubmitBtn: "Register for Secret Santa 🎄",
+      regDuplicateErr: "This name is already registered! Add a last name to distinguish.",
+      regSendToAdminWaBtn: "Send My Registration to Admin on WhatsApp",
+      regCopyEntryBtn: "Copy Registration Line for Admin",
+      regAddAnotherBtn: "Register Another Person",
+      regGoToAdminBtn: "Go to Admin Panel",
+      // Admin Panel
+      orgTitle: "Admin Panel — Manage Participants & Draw",
       orgSubtitle:
-        "Upload your Excel/CSV sheet or paste a Google Sheets link. We randomly pair everyone and encrypt personal logins — without ever spoiling the surprise for you.",
-      storagePages: "GitHub Pages • AES-256-GCM Encrypted",
-      uploadSectionTitle: "1. Import Names From Your Sheet",
+        "Upload an Excel/CSV sheet or collect sign-ups through the Registration Form, then run the encrypted Secret Santa draw — without ever seeing who drew whom.",
+      storagePages: "Admin Panel • AES-256-GCM Encrypted",
+      uploadSectionTitle: "1. Add Participants (Excel or Registration Form)",
       downloadSampleBtn: "Download Sample Excel Sheet",
+      modeExcelTab: "Upload Excel / CSV",
+      modeFormTab: "Registration Form",
+      modePasteTab: "Quick Paste",
       dropzoneTitle: "Drop an Excel or CSV file here, or click to browse",
-      dropzoneSub: "Supports .xlsx, .xls, and .csv in Arabic & English",
+      dropzoneSub: "Supports .xlsx, .xls, and .csv (Name, Dept, Phone, Wishlist)",
       googleSheetPlaceholder: "Or paste a public Google Sheets URL...",
       importGoogleBtn: "Import Sheet",
       importingGoogle: "Importing...",
-      manualPasteLabel: "Or paste names directly (one per line)",
-      manualPastePlaceholder: "Mohamed Mondy\nSara Ahmed\nAhmed Tarek\nMariam Khaled",
+      adminFormTitle: "Collect Sign-Ups via Registration Form",
+      adminFormDesc:
+        "Open the Form directly on this device for walk-up sign-ups, or share the Form link so teammates can register and send their entry directly to your WhatsApp.",
+      adminWaPlaceholder: "Admin WhatsApp number for remote replies (optional, e.g. 01012345678)",
+      copyFormLinkBtn: "Copy Form Link",
+      openFormNowBtn: "Open Form Now",
+      inlineFormHeading: "Or add a participant directly using the quick form:",
+      inlineFormAddBtn: "+ Add Participant to List",
+      pasteModeHint:
+        "Paste names (one per line) or paste form replies sent by participants (Name, Dept, Phone, Wishlist):",
+      manualPastePlaceholder:
+        "Mohamed Mondy, Engineering, 01012345678, Specialty coffee\nSara Ahmed, Design, 01123456789, Scented candles\nAhmed Tarek, Marketing, , Notebook",
       addManualBtn: "+ Add Names to List",
       participantsPreviewTitle: "Participants Ready for the Draw",
+      exportParticipantsExcelBtn: "Export List as Excel",
       clearListBtn: "Clear List",
       minParticipantsHint: "At least 3 participants are required for a secret draw.",
       colName: "Name",
       colNote: "Department / Note",
-      colWishlist: "Initial Hints",
+      colPhone: "WhatsApp",
+      colWishlist: "Gift Hints",
       colAction: "Remove",
       colShare: "Share Invite",
-      addRowNamePlaceholder: "Add another name...",
-      addRowNotePlaceholder: "Dept (optional)",
-      addRowBtn: "+ Add",
       settingsSectionTitle: "2. Event Settings & Launch",
       eventTitleLabel: "Event / Team Name",
       eventTitlePlaceholder: "e.g. Christmas Exchange 2026",
@@ -214,9 +287,7 @@
 
   function toBase64Url(bytes) {
     let bin = "";
-    for (let i = 0; i < bytes.length; i++) {
-      bin += String.fromCharCode(bytes[i]);
-    }
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
 
@@ -224,9 +295,7 @@
     const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
     const bin = atob(padded);
     const out = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      out[i] = bin.charCodeAt(i);
-    }
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
   }
 
@@ -240,12 +309,7 @@
       ["deriveKey"]
     );
     return crypto.subtle.deriveKey(
-      {
-        name: "PBKDF2",
-        salt,
-        iterations: 100000,
-        hash: "SHA-256",
-      },
+      { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
       keyMaterial,
       { name: "AES-GCM", length: 256 },
       false,
@@ -265,14 +329,13 @@
     const salt = crypto.getRandomValues(new Uint8Array(16));
     const iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await deriveAesKey(username, password, salt);
-    const plainBytes = encoder.encode(JSON.stringify(payloadObj));
     const cipherBuf = await crypto.subtle.encrypt(
       { name: "AES-GCM", iv },
       key,
-      plainBytes
+      encoder.encode(JSON.stringify(payloadObj))
     );
     const cipherBytes = new Uint8Array(cipherBuf);
-    const combined = new Uint8Array(16 + 12 + cipherBytes.length);
+    const combined = new Uint8Array(28 + cipherBytes.length);
     combined.set(salt, 0);
     combined.set(iv, 16);
     combined.set(cipherBytes, 28);
@@ -292,6 +355,25 @@
       cipherBytes
     );
     return JSON.parse(decoder.decode(plainBuf));
+  }
+
+  // Normalize Egyptian & international phone numbers for WhatsApp wa.me links
+  function normalizeWhatsAppPhone(raw) {
+    if (!raw) return "";
+    let digits = String(raw).replace(/[^\d+]/g, "");
+    if (digits.startsWith("+")) digits = digits.slice(1);
+    if (digits.startsWith("00")) digits = digits.slice(2);
+    // Egyptian local mobile format: 010/011/012/015xxxxxxxx -> 201xxxxxxxxx
+    if (/^01[0125]\d{8}$/.test(digits)) {
+      digits = "2" + digits;
+    }
+    return digits.length >= 10 ? digits : "";
+  }
+
+  function buildWhatsAppUrl(phone, text) {
+    const normalized = normalizeWhatsAppPhone(phone);
+    const base = normalized ? `https://wa.me/${normalized}` : "https://wa.me/";
+    return `${base}?text=${encodeURIComponent(text)}`;
   }
 
   // ============================================================
@@ -385,7 +467,6 @@
 
     const perm = preventMutualPairs ? sattolo() : derangement();
 
-    // Verify mathematical invariants strictly
     const seen = new Set();
     for (let i = 0; i < n; i++) {
       const r = perm[i];
@@ -405,8 +486,12 @@
     "الاسم", "الإسم", "اسم", "إسم", "المشارك", "اسم المشارك", "الشخص", "الاسم بالكامل", "اسماء", "الاسماء", "الأسماء",
   ]);
   const NOTE_HEADERS = new Set([
-    "note", "notes", "department", "dept", "team", "group", "role", "title", "email", "phone",
+    "note", "notes", "department", "dept", "team", "group", "role", "title", "email",
     "القسم", "الفريق", "ملاحظة", "ملاحظات", "الإدارة", "الادارة", "المجموعة", "البريد", "الوظيفة",
+  ]);
+  const PHONE_HEADERS = new Set([
+    "phone", "mobile", "whatsapp", "tel", "number", "contact",
+    "موبايل", "الموبايل", "هاتف", "الهاتف", "واتساب", "رقم", "رقم الهاتف", "رقم الموبايل", "رقم الواتساب",
   ]);
   const WISHLIST_HEADERS = new Set([
     "wishlist", "wish", "wishes", "gift", "gifts", "gift hint", "gift hints", "gift ideas", "hint", "hints",
@@ -417,27 +502,53 @@
     return v === null || v === undefined ? "" : String(v).replace(/\s+/g, " ").trim();
   }
 
+  function looksLikePhone(str) {
+    return /^\+?[\d\s\-()]{8,18}$/.test(str.trim());
+  }
+
   function parseRowsToParticipants(rows) {
     if (!rows || !rows.length) return { participants: [], duplicatesRemoved: 0 };
     const first = rows[0].map((c) => normCell(c).toLowerCase().replace(/[_-]+/g, " "));
     const dName = first.findIndex((h) => NAME_HEADERS.has(h) || h.includes("الاسم") || h.includes("full name"));
     const dNote = first.findIndex((h) => NOTE_HEADERS.has(h) || h.includes("القسم") || h.includes("ملاحظ") || h.includes("department"));
+    const dPhone = first.findIndex((h) => PHONE_HEADERS.has(h) || h.includes("واتساب") || h.includes("موبايل") || h.includes("phone") || h.includes("whatsapp"));
     const dWish = first.findIndex((h) => WISHLIST_HEADERS.has(h) || h.includes("تلميح") || h.includes("هدي") || h.includes("wish") || h.includes("gift"));
 
     let nameCol = 0;
     let noteCol = -1;
+    let phoneCol = -1;
     let wishCol = -1;
     let startRow = 0;
 
-    if (dName !== -1 || dNote !== -1 || dWish !== -1) {
+    if (dName !== -1 || dNote !== -1 || dPhone !== -1 || dWish !== -1) {
       nameCol = dName !== -1 ? dName : 0;
       noteCol = dNote;
+      phoneCol = dPhone;
       wishCol = dWish;
       startRow = 1;
     } else {
       const maxCols = Math.max(...rows.slice(0, 10).map((r) => r.length));
-      if (maxCols >= 2) noteCol = 1;
-      if (maxCols >= 3) wishCol = 2;
+      if (maxCols >= 4) {
+        noteCol = 1;
+        phoneCol = 2;
+        wishCol = 3;
+      } else if (maxCols === 3) {
+        noteCol = 1;
+        // Detect if col 2 looks like phone or wishlist
+        const sampleCol2 = rows.slice(0, 5).map((r) => normCell(r[2])).filter(Boolean);
+        if (sampleCol2.length && sampleCol2.every(looksLikePhone)) {
+          phoneCol = 2;
+        } else {
+          wishCol = 2;
+        }
+      } else if (maxCols === 2) {
+        const sampleCol1 = rows.slice(0, 5).map((r) => normCell(r[1])).filter(Boolean);
+        if (sampleCol1.length && sampleCol1.every(looksLikePhone)) {
+          phoneCol = 1;
+        } else {
+          noteCol = 1;
+        }
+      }
     }
 
     const seen = new Set();
@@ -458,6 +569,7 @@
       participants.push({
         displayName: displayName.slice(0, 80),
         note: noteCol >= 0 ? normCell(row[noteCol]).slice(0, 140) : "",
+        phone: phoneCol >= 0 ? normCell(row[phoneCol]).slice(0, 30) : "",
         wishlist: wishCol >= 0 ? normCell(row[wishCol]).slice(0, 400) : "",
       });
     }
@@ -500,30 +612,49 @@
         osc.start(now + idx * 0.09);
         osc.stop(now + idx * 0.09 + 0.95);
       });
-    } catch {
-      // ignore audio blocks
-    }
+    } catch {}
   }
 
   // ============================================================
-  // 5. App State & URL Hash Parsing
+  // 5. App State & Local Persistence
   // ============================================================
+  function loadDraftParticipants() {
+    try {
+      const raw = localStorage.getItem(LOCAL_DRAFT_PARTICIPANTS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveDraftParticipants(list) {
+    try {
+      localStorage.setItem(LOCAL_DRAFT_PARTICIPANTS_KEY, JSON.stringify(list));
+    } catch {}
+  }
+
   const state = {
     lang: localStorage.getItem("ss_lang") === "en" ? "en" : "ar",
     snowEnabled: localStorage.getItem("ss_snow") !== "off",
-    view: "login", // "login" | "reveal" | "organizer"
-    urlSingleCard: null, // encrypted card from #c=...
-    urlGroupVaults: null, // map of uTag -> encrypted card from #g=...
-    currentEnvelope: null, // decrypted envelope after login
-    participants: [],
-    lastDraw: null, // { eventTitle, credentials: [...], groupUrl }
+    view: "login", // "login" | "reveal" | "form" | "organizer"
+    adminMode: "excel", // "excel" | "form" | "paste"
+    urlSingleCard: null,
+    urlGroupVaults: null,
+    remoteFormAdminPhone: "",
+    remoteFormEventTitle: "",
+    lastSubmittedFormEntry: null,
+    currentEnvelope: null,
+    participants: loadDraftParticipants(),
+    lastDraw: null,
   };
 
   function getBaseUrl() {
     return `${window.location.origin}${window.location.pathname}`;
   }
 
-  function parseUrlInvite() {
+  function parseUrlParams() {
     const params = new URLSearchParams(window.location.search);
     const prefilledUser = params.get("u");
     if (prefilledUser) {
@@ -531,23 +662,35 @@
       if (userInput) userInput.value = prefilledUser;
     }
 
+    const modeParam = params.get("mode");
     const hash = window.location.hash.replace(/^#/, "");
-    if (!hash) return;
     const hashParams = new URLSearchParams(hash);
+
     const singleCard = hashParams.get("c");
     const groupBundle = hashParams.get("g");
 
     if (singleCard) {
       state.urlSingleCard = singleCard;
-    } else if (groupBundle) {
+      state.view = "login";
+      return;
+    }
+    if (groupBundle) {
       try {
         const json = JSON.parse(decoder.decode(fromBase64Url(groupBundle)));
         if (json && typeof json === "object") {
           state.urlGroupVaults = json;
+          state.view = "login";
+          return;
         }
-      } catch {
-        // ignore invalid group hash
-      }
+      } catch {}
+    }
+
+    if (modeParam === "form" || hash.startsWith("form")) {
+      state.remoteFormAdminPhone = params.get("admin") || hashParams.get("admin") || "";
+      state.remoteFormEventTitle = params.get("event") || hashParams.get("event") || "";
+      state.view = "form";
+    } else if (modeParam === "admin" || hash === "admin") {
+      state.view = "organizer";
     }
   }
 
@@ -564,12 +707,9 @@
 
   function saveLocalVaults(newEntries) {
     try {
-      const existing = loadLocalVaults();
-      const merged = { ...existing, ...newEntries };
+      const merged = { ...loadLocalVaults(), ...newEntries };
       localStorage.setItem(LOCAL_VAULTS_KEY, JSON.stringify(merged));
-    } catch {
-      // ignore quota errors
-    }
+    } catch {}
   }
 
   // ============================================================
@@ -582,16 +722,12 @@
 
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
-      if (key && t[key] !== undefined) {
-        el.textContent = t[key];
-      }
+      if (key && t[key] !== undefined) el.textContent = t[key];
     });
 
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
       const key = el.getAttribute("data-i18n-placeholder");
-      if (key && t[key] !== undefined) {
-        el.setAttribute("placeholder", t[key]);
-      }
+      if (key && t[key] !== undefined) el.setAttribute("placeholder", t[key]);
     });
 
     const snowLbl = document.getElementById("snow-btn-label");
@@ -624,24 +760,59 @@
     state.view = view;
     document.getElementById("view-login").classList.toggle("hidden", view !== "login");
     document.getElementById("view-reveal").classList.toggle("hidden", view !== "reveal");
+    document.getElementById("view-form").classList.toggle("hidden", view !== "form");
     document.getElementById("view-organizer").classList.toggle("hidden", view !== "organizer");
 
-    document.getElementById("nav-participant-btn").classList.toggle("active", view !== "organizer");
+    document.getElementById("nav-participant-btn").classList.toggle("active", view === "login" || view === "reveal");
+    document.getElementById("nav-form-btn").classList.toggle("active", view === "form");
     document.getElementById("nav-organizer-btn").classList.toggle("active", view === "organizer");
+
+    if (view === "form") {
+      const eventLbl = document.getElementById("form-custom-event-label");
+      const customTitle = state.remoteFormEventTitle || document.getElementById("event-title-input").value.trim();
+      if (customTitle) {
+        eventLbl.textContent = customTitle;
+        eventLbl.classList.remove("hidden");
+      } else {
+        eventLbl.classList.add("hidden");
+      }
+      document.getElementById("form-registered-count").textContent = String(state.participants.length);
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  function setAdminMode(mode) {
+    state.adminMode = mode;
+    document.getElementById("admin-mode-excel").classList.toggle("active", mode === "excel");
+    document.getElementById("admin-mode-form").classList.toggle("active", mode === "form");
+    document.getElementById("admin-mode-paste").classList.toggle("active", mode === "paste");
+    document.getElementById("admin-mode-excel").setAttribute("aria-selected", String(mode === "excel"));
+    document.getElementById("admin-mode-form").setAttribute("aria-selected", String(mode === "form"));
+    document.getElementById("admin-mode-paste").setAttribute("aria-selected", String(mode === "paste"));
+
+    document.getElementById("admin-panel-excel").classList.toggle("hidden", mode !== "excel");
+    document.getElementById("admin-panel-form").classList.toggle("hidden", mode !== "form");
+    document.getElementById("admin-panel-paste").classList.toggle("hidden", mode !== "paste");
+  }
+
   function renderParticipantsTable() {
+    saveDraftParticipants(state.participants);
+
     const tbody = document.getElementById("participants-tbody");
     const wrap = document.getElementById("participants-table-wrap");
     const countBadge = document.getElementById("participants-count-badge");
+    const formCount = document.getElementById("form-registered-count");
     const clearBtn = document.getElementById("clear-list-btn");
+    const exportBtn = document.getElementById("export-participants-excel-btn");
     const hint = document.getElementById("min-participants-hint");
     const submitBtn = document.getElementById("run-secret-draw-btn");
 
     countBadge.textContent = String(state.participants.length);
+    if (formCount) formCount.textContent = String(state.participants.length);
     submitBtn.disabled = state.participants.length < 3;
     clearBtn.classList.toggle("hidden", state.participants.length === 0);
+    exportBtn.classList.toggle("hidden", state.participants.length === 0);
     wrap.classList.toggle("hidden", state.participants.length === 0);
     hint.classList.toggle("hidden", state.participants.length > 0);
 
@@ -651,7 +822,7 @@
 
       const tdIdx = document.createElement("td");
       tdIdx.style.color = "var(--gold-300)";
-      tdIdx.style.width = "44px";
+      tdIdx.style.width = "40px";
       tdIdx.textContent = String(idx + 1);
 
       const tdName = document.createElement("td");
@@ -662,12 +833,20 @@
       tdNote.style.color = "var(--ink-light-muted)";
       tdNote.textContent = p.note || "—";
 
+      const tdPhone = document.createElement("td");
+      tdPhone.style.color = "var(--ink-light-muted)";
+      const phoneSpan = document.createElement("span");
+      phoneSpan.dir = "ltr";
+      phoneSpan.style.unicodeBidi = "isolate";
+      phoneSpan.textContent = p.phone || "—";
+      tdPhone.appendChild(phoneSpan);
+
       const tdWish = document.createElement("td");
       tdWish.style.color = "var(--ink-light-muted)";
       tdWish.textContent = p.wishlist || "—";
 
       const tdAct = document.createElement("td");
-      tdAct.style.width = "64px";
+      tdAct.style.width = "58px";
       const delBtn = document.createElement("button");
       delBtn.type = "button";
       delBtn.className = "icon-chip";
@@ -680,7 +859,7 @@
       });
       tdAct.appendChild(delBtn);
 
-      tr.append(tdIdx, tdName, tdNote, tdWish, tdAct);
+      tr.append(tdIdx, tdName, tdNote, tdPhone, tdWish, tdAct);
       tbody.appendChild(tr);
     });
   }
@@ -710,12 +889,12 @@
       nameDiv.style.fontWeight = "700";
       nameDiv.textContent = cred.displayName;
       tdName.appendChild(nameDiv);
-      if (cred.note) {
-        const noteDiv = document.createElement("div");
-        noteDiv.style.fontSize = "0.78rem";
-        noteDiv.style.color = "var(--ink-light-muted)";
-        noteDiv.textContent = cred.note;
-        tdName.appendChild(noteDiv);
+      if (cred.note || cred.phone) {
+        const metaDiv = document.createElement("div");
+        metaDiv.style.fontSize = "0.78rem";
+        metaDiv.style.color = "var(--ink-light-muted)";
+        metaDiv.textContent = [cred.note, cred.phone].filter(Boolean).join(" • ");
+        tdName.appendChild(metaDiv);
       }
 
       const tdUser = document.createElement("td");
@@ -749,13 +928,11 @@
           setTimeout(() => {
             copyBtn.textContent = COPY[state.lang].copyInviteBtn;
           }, 2000);
-        } catch {
-          // ignore
-        }
+        } catch {}
       });
 
       const waLink = document.createElement("a");
-      waLink.href = `https://wa.me/?text=${encodeURIComponent(inviteMsg)}`;
+      waLink.href = buildWhatsAppUrl(cred.phone, inviteMsg);
       waLink.target = "_blank";
       waLink.rel = "noreferrer";
       waLink.className = "btn btn-gold btn-sm";
@@ -888,7 +1065,7 @@
   // ============================================================
   // 8. Event Wiring
   // ============================================================
-  function mergeParticipants(incoming, dupCount = 0) {
+  function mergeParticipants(incoming, dupCount = 0, showBanner = true) {
     const seen = new Set(state.participants.map((p) => p.displayName.toLowerCase()));
     let skipped = dupCount;
     let added = 0;
@@ -899,17 +1076,25 @@
         continue;
       }
       seen.add(k);
-      state.participants.push(item);
+      state.participants.push({
+        displayName: item.displayName,
+        note: item.note || "",
+        phone: item.phone || "",
+        wishlist: item.wishlist || "",
+      });
       added++;
     }
-    const infoBanner = document.getElementById("sheet-info-banner");
-    const infoText = document.getElementById("sheet-info-text");
-    infoText.textContent =
-      state.lang === "ar"
-        ? `تمت إضافة ${added} اسم إلى القائمة${skipped > 0 ? ` (تم استبعاد ${skipped} مكرر)` : ""}.`
-        : `Added ${added} names${skipped > 0 ? ` (${skipped} duplicates skipped)` : ""}.`;
-    infoBanner.classList.remove("hidden");
+    if (showBanner) {
+      const infoBanner = document.getElementById("sheet-info-banner");
+      const infoText = document.getElementById("sheet-info-text");
+      infoText.textContent =
+        state.lang === "ar"
+          ? `تمت إضافة ${added} مشارك إلى القائمة${skipped > 0 ? ` (تم استبعاد ${skipped} مكرر)` : ""}.`
+          : `Added ${added} participants${skipped > 0 ? ` (${skipped} duplicates skipped)` : ""}.`;
+      infoBanner.classList.remove("hidden");
+    }
     renderParticipantsTable();
+    return { added, skipped };
   }
 
   function showOrgError(msg) {
@@ -924,19 +1109,36 @@
   }
 
   function initEvents() {
+    // Top Navigation
     document.getElementById("brand-home-btn").addEventListener("click", () => {
       setView(state.currentEnvelope ? "reveal" : "login");
     });
     document.getElementById("nav-participant-btn").addEventListener("click", () => {
       setView(state.currentEnvelope ? "reveal" : "login");
     });
+    document.getElementById("nav-form-btn").addEventListener("click", () => {
+      document.getElementById("registration-form-card").classList.remove("hidden");
+      document.getElementById("registration-success-card").classList.add("hidden");
+      setView("form");
+    });
     document.getElementById("nav-organizer-btn").addEventListener("click", () => {
       setView("organizer");
+    });
+    document.getElementById("go-to-form-btn").addEventListener("click", () => {
+      document.getElementById("registration-form-card").classList.remove("hidden");
+      document.getElementById("registration-success-card").classList.add("hidden");
+      setView("form");
     });
     document.getElementById("go-to-organizer-btn").addEventListener("click", () => {
       setView("organizer");
     });
 
+    // Admin Sub-mode Switcher (Excel / Form / Paste)
+    document.getElementById("admin-mode-excel").addEventListener("click", () => setAdminMode("excel"));
+    document.getElementById("admin-mode-form").addEventListener("click", () => setAdminMode("form"));
+    document.getElementById("admin-mode-paste").addEventListener("click", () => setAdminMode("paste"));
+
+    // Language & Snow Toggles
     document.getElementById("toggle-lang-btn").addEventListener("click", () => {
       state.lang = state.lang === "ar" ? "en" : "ar";
       try { localStorage.setItem("ss_lang", state.lang); } catch {}
@@ -989,18 +1191,14 @@
         }
 
         const localVaults = loadLocalVaults();
-        if (localVaults[uTag]) {
-          candidates.push(localVaults[uTag]);
-        }
+        if (localVaults[uTag]) candidates.push(localVaults[uTag]);
 
         let decrypted = null;
         for (const token of candidates) {
           try {
             decrypted = await decryptEnvelope(username, password, token);
             if (decrypted && decrypted.recipientName) break;
-          } catch {
-            // wrong password or different card
-          }
+          } catch {}
         }
 
         if (!decrypted) {
@@ -1040,7 +1238,161 @@
       setView("login");
     });
 
-    // Organizer: File Dropzone & Upload
+    // ========================================================
+    // Registration Form Tab Submission
+    // ========================================================
+    document.getElementById("participant-register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const errBanner = document.getElementById("reg-error-banner");
+      const errText = document.getElementById("reg-error-text");
+      errBanner.classList.add("hidden");
+
+      const displayName = document.getElementById("reg-name-input").value.trim().slice(0, 80);
+      const note = document.getElementById("reg-dept-input").value.trim().slice(0, 120);
+      const phone = document.getElementById("reg-phone-input").value.trim().slice(0, 30);
+      const wishlist = document.getElementById("reg-wishlist-input").value.trim().slice(0, 400);
+
+      if (!displayName) return;
+
+      const exists = state.participants.some(
+        (p) => p.displayName.toLowerCase() === displayName.toLowerCase()
+      );
+      if (exists) {
+        errText.textContent = COPY[state.lang].regDuplicateErr;
+        errBanner.classList.remove("hidden");
+        return;
+      }
+
+      const entry = { displayName, note, phone, wishlist };
+      state.lastSubmittedFormEntry = entry;
+      mergeParticipants([entry], 0, false);
+
+      // Clear form inputs
+      document.getElementById("reg-name-input").value = "";
+      document.getElementById("reg-dept-input").value = "";
+      document.getElementById("reg-phone-input").value = "";
+      document.getElementById("reg-wishlist-input").value = "";
+
+      // Show festive confirmation card
+      document.getElementById("reg-success-heading").textContent =
+        state.lang === "ar"
+          ? `تم تسجيلك بنجاح يا ${displayName}! 🎄`
+          : `You're registered, ${displayName}! 🎄`;
+      document.getElementById("reg-success-sub").textContent =
+        state.lang === "ar"
+          ? "تمت إضافتك في قائمة السكرت سنتا داخل لوحة الأدمن. إذا كنت تسجّل من موبايلك الخاص أرسل بياناتك للأدمن بضغطة زر أدناه."
+          : "You've been added to the Admin draw list. If you're registering from your own phone, tap below to send your entry straight to the admin.";
+
+      const csvLine = [displayName, note, phone, wishlist]
+        .map((v) => String(v || "").replace(/,/g, " "))
+        .join(", ");
+
+      const remoteBox = document.getElementById("remote-send-admin-box");
+      const waLink = document.getElementById("reg-whatsapp-admin-link");
+      remoteBox.classList.remove("hidden");
+      waLink.href = buildWhatsAppUrl(
+        state.remoteFormAdminPhone || document.getElementById("admin-wa-phone-input").value.trim(),
+        csvLine
+      );
+
+      document.getElementById("registration-form-card").classList.add("hidden");
+      document.getElementById("registration-success-card").classList.remove("hidden");
+      playHolidayChime();
+    });
+
+    document.getElementById("reg-copy-entry-btn").addEventListener("click", async () => {
+      const entry = state.lastSubmittedFormEntry;
+      if (!entry) return;
+      const csvLine = [entry.displayName, entry.note, entry.phone, entry.wishlist]
+        .map((v) => String(v || "").replace(/,/g, " "))
+        .join(", ");
+      const btn = document.getElementById("reg-copy-entry-btn");
+      try {
+        await navigator.clipboard.writeText(csvLine);
+        btn.textContent = COPY[state.lang].copiedLabel;
+        setTimeout(() => {
+          btn.textContent = COPY[state.lang].regCopyEntryBtn;
+        }, 2000);
+      } catch {}
+    });
+
+    document.getElementById("reg-add-another-btn").addEventListener("click", () => {
+      document.getElementById("registration-success-card").classList.add("hidden");
+      document.getElementById("registration-form-card").classList.remove("hidden");
+      document.getElementById("reg-name-input").focus();
+    });
+
+    document.getElementById("reg-go-admin-btn").addEventListener("click", () => {
+      setView("organizer");
+    });
+
+    // ========================================================
+    // Admin Tab: Form Sharing + Inline Quick Form
+    // ========================================================
+    document.getElementById("copy-form-link-btn").addEventListener("click", async () => {
+      const adminPhone = document.getElementById("admin-wa-phone-input").value.trim();
+      const eventTitle = document.getElementById("event-title-input").value.trim();
+      const url = new URL(getBaseUrl());
+      url.searchParams.set("mode", "form");
+      if (adminPhone) url.searchParams.set("admin", normalizeWhatsAppPhone(adminPhone) || adminPhone);
+      if (eventTitle) url.searchParams.set("event", eventTitle);
+
+      const btn = document.getElementById("copy-form-link-btn");
+      try {
+        await navigator.clipboard.writeText(url.toString());
+        btn.textContent = COPY[state.lang].copiedLabel;
+        setTimeout(() => {
+          btn.textContent = COPY[state.lang].copyFormLinkBtn;
+        }, 2000);
+      } catch {}
+    });
+
+    document.getElementById("open-form-tab-btn").addEventListener("click", () => {
+      document.getElementById("registration-form-card").classList.remove("hidden");
+      document.getElementById("registration-success-card").classList.add("hidden");
+      setView("form");
+    });
+
+    const addInlineFormParticipant = () => {
+      showOrgError(null);
+      const nameEl = document.getElementById("inline-form-name");
+      const deptEl = document.getElementById("inline-form-dept");
+      const phoneEl = document.getElementById("inline-form-phone");
+      const wishEl = document.getElementById("inline-form-wishlist");
+
+      const displayName = nameEl.value.trim();
+      if (!displayName) {
+        nameEl.focus();
+        return;
+      }
+
+      mergeParticipants([
+        {
+          displayName: displayName.slice(0, 80),
+          note: deptEl.value.trim().slice(0, 120),
+          phone: phoneEl.value.trim().slice(0, 30),
+          wishlist: wishEl.value.trim().slice(0, 400),
+        },
+      ]);
+
+      nameEl.value = "";
+      deptEl.value = "";
+      phoneEl.value = "";
+      wishEl.value = "";
+      nameEl.focus();
+    };
+
+    document.getElementById("inline-form-add-btn").addEventListener("click", addInlineFormParticipant);
+    document.getElementById("inline-form-name").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addInlineFormParticipant();
+      }
+    });
+
+    // ========================================================
+    // Admin Tab: Excel / CSV / Google Sheets Upload
+    // ========================================================
     const dropzone = document.getElementById("sheet-dropzone");
     const fileInput = document.getElementById("sheet-file-input");
 
@@ -1088,29 +1440,47 @@
       const data =
         state.lang === "ar"
           ? [
-              ["الاسم", "القسم", "تلميحات الهدية"],
-              ["محمد مندي", "الهندسة", "قهوة مختصة أو مج حراري"],
-              ["سارة أحمد", "التصميم", "كتب أو شموع معطرة"],
-              ["أحمد طارق", "التسويق", "سماعة أو نوت بوك جلد"],
-              ["مريم خالد", "الموارد البشرية", "شوكولاتة دارك أو نباتات مكتبية"],
-              ["كريم محمود", "تطوير الأعمال", "شال شتوي أنيق"],
+              ["الاسم", "القسم", "واتساب", "تلميحات الهدية"],
+              ["محمد مندي", "الهندسة", "01012345678", "قهوة مختصة أو مج حراري"],
+              ["سارة أحمد", "التصميم", "01123456789", "كتب أو شموع معطرة"],
+              ["أحمد طارق", "التسويق", "01234567890", "سماعة أو نوت بوك جلد"],
+              ["مريم خالد", "الموارد البشرية", "01512345678", "شوكولاتة دارك أو نباتات مكتبية"],
+              ["كريم محمود", "تطوير الأعمال", "01098765432", "شال شتوي أنيق"],
             ]
           : [
-              ["Name", "Department", "Wishlist"],
-              ["Mohamed Mondy", "Engineering", "Specialty coffee or insulated mug"],
-              ["Sara Ahmed", "Design", "Art books or scented candles"],
-              ["Ahmed Tarek", "Marketing", "Leather notebook or desk gadget"],
-              ["Mariam Khaled", "People Ops", "Dark chocolate or mini succulent"],
-              ["Karim Mahmoud", "Growth", "Cozy scarf or board game"],
+              ["Name", "Department", "WhatsApp", "Wishlist"],
+              ["Mohamed Mondy", "Engineering", "01012345678", "Specialty coffee or insulated mug"],
+              ["Sara Ahmed", "Design", "01123456789", "Art books or scented candles"],
+              ["Ahmed Tarek", "Marketing", "01234567890", "Leather notebook or desk gadget"],
+              ["Mariam Khaled", "People Ops", "01512345678", "Dark chocolate or mini succulent"],
+              ["Karim Mahmoud", "Growth", "01098765432", "Cozy scarf or board game"],
             ];
       const ws = window.XLSX.utils.aoa_to_sheet(data);
-      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 36 }];
+      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 36 }];
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, "Secret Santa");
       window.XLSX.writeFile(
         wb,
         state.lang === "ar" ? "secret-santa-sample-ar.xlsx" : "secret-santa-sample.xlsx"
       );
+    });
+
+    // Export Current Registered Participants as Excel
+    document.getElementById("export-participants-excel-btn").addEventListener("click", () => {
+      if (!state.participants.length) return;
+      const header =
+        state.lang === "ar"
+          ? ["الاسم", "القسم", "واتساب", "تلميحات الهدية"]
+          : ["Name", "Department", "WhatsApp", "Wishlist"];
+      const aoa = [
+        header,
+        ...state.participants.map((p) => [p.displayName, p.note, p.phone, p.wishlist]),
+      ];
+      const ws = window.XLSX.utils.aoa_to_sheet(aoa);
+      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 36 }];
+      const wb = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(wb, ws, "Participants");
+      window.XLSX.writeFile(wb, "secret-santa-participants.xlsx");
     });
 
     // Google Sheets Public CSV Import
@@ -1172,7 +1542,7 @@
       }
     });
 
-    // Manual Paste & Quick Add
+    // Manual Paste
     document.getElementById("add-manual-names-btn").addEventListener("click", () => {
       showOrgError(null);
       const ta = document.getElementById("manual-names-textarea");
@@ -1180,23 +1550,6 @@
       if (res.participants.length) {
         mergeParticipants(res.participants, res.duplicatesRemoved);
         ta.value = "";
-      }
-    });
-
-    const addSingle = () => {
-      const nameEl = document.getElementById("quick-add-name");
-      const noteEl = document.getElementById("quick-add-note");
-      const clean = nameEl.value.trim();
-      if (!clean) return;
-      mergeParticipants([{ displayName: clean, note: noteEl.value.trim(), wishlist: "" }]);
-      nameEl.value = "";
-      noteEl.value = "";
-    };
-    document.getElementById("quick-add-btn").addEventListener("click", addSingle);
-    document.getElementById("quick-add-name").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addSingle();
       }
     });
 
@@ -1259,13 +1612,13 @@
           credentials.push({
             displayName: giver.displayName,
             note: giver.note,
+            phone: giver.phone,
             username: giver.username,
             password: giver.password,
             loginUrl: `${baseUrl}?u=${encodeURIComponent(giver.username)}#c=${encryptedCard}`,
           });
         }
 
-        // Save ONLY encrypted blobs locally so the organizer can test logging in on the same device
         saveLocalVaults(groupMap);
 
         let groupUrl = null;
@@ -1308,20 +1661,21 @@
       if (!state.lastDraw) return;
       const header =
         state.lang === "ar"
-          ? ["الاسم", "القسم / ملاحظة", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
-          : ["Name", "Department / Note", "Username", "Password", "Encrypted Login Link"];
+          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
+          : ["Name", "Department", "WhatsApp", "Username", "Password", "Encrypted Login Link"];
       const aoa = [
         header,
         ...state.lastDraw.credentials.map((c) => [
           c.displayName,
           c.note,
+          c.phone || "",
           c.username,
           c.password,
           c.loginUrl,
         ]),
       ];
       const ws = window.XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 52 }];
+      ws["!cols"] = [{ wch: 22 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 16 }, { wch: 52 }];
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, "Credentials");
       window.XLSX.writeFile(wb, "secret-santa-credentials.xlsx");
@@ -1332,13 +1686,13 @@
       if (!state.lastDraw) return;
       const header =
         state.lang === "ar"
-          ? ["الاسم", "القسم", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
-          : ["Name", "Note", "Username", "Password", "Encrypted Login Link"];
-      const esc = (v) => `"${String(v).replace(/"/g, '""')}"`;
+          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
+          : ["Name", "Note", "WhatsApp", "Username", "Password", "Encrypted Login Link"];
+      const esc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
       const lines = [
         header.map(esc).join(","),
         ...state.lastDraw.credentials.map((c) =>
-          [c.displayName, c.note, c.username, c.password, c.loginUrl].map(esc).join(",")
+          [c.displayName, c.note, c.phone || "", c.username, c.password, c.loginUrl].map(esc).join(",")
         ),
       ];
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
@@ -1350,7 +1704,7 @@
       URL.revokeObjectURL(url);
     });
 
-    // Reset Organizer for Another Draw
+    // Start Another Draw
     document.getElementById("start-another-draw-btn").addEventListener("click", () => {
       state.lastDraw = null;
       state.participants = [];
@@ -1363,8 +1717,10 @@
   }
 
   // Bootstrap
-  parseUrlInvite();
+  parseUrlParams();
   initEvents();
   applyLanguage();
+  setAdminMode("excel");
+  setView(state.view);
   syncSnowCanvas();
 })();
