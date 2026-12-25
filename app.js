@@ -2,10 +2,10 @@
   "use strict";
 
   const LOCAL_VAULTS_KEY = "ss_pages_encrypted_vaults_v1";
-  const LOCAL_DRAFT_PARTICIPANTS_KEY = "ss_pages_draft_participants_v1";
+  const LOCAL_DRAFT_PARTICIPANTS_KEY = "ss_pages_draft_participants_v2";
 
   // ============================================================
-  // 1. Bilingual AR/EN Copy
+  // 1. Bilingual AR/EN Copy (Clean, No Wishlists, Only Sheet & Form)
   // ============================================================
   const COPY = {
     ar: {
@@ -17,96 +17,82 @@
       snowOn: "إيقاف الثلج",
       snowOff: "تشغيل الثلج",
       langToggle: "EN",
-      heroTitle: "أجواء الكريسمس تبدأ بهدية غير متوقعة",
+      heroTitle: "اخربش كارت الكريسمس واعرف هديتك لمين!",
       heroSubtitle:
-        "سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها الأدمن لتفتح ظرفك المختوم وتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ ومشفّر بالكامل، ولا أحد يعرف من يحضر له هديته.",
-      privacyGuaranteeTitle: "تشفير AES-256 وخصوصية ١٠٠٪",
+        "سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها الأدمن واخربش كارت السكرت سنتا لتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ تماماً ولا أحد يعرف من يحضر له هديته.",
+      privacyGuaranteeTitle: "خصوصية تامة ١٠٠٪",
       privacyGuaranteeBody:
-        "ظرف كل شخص مشفّر بكلمة مروره الخاصة. حتى الأدمن نفسه لا يرى من اختار من!",
-      loginCardTitle: "افتح ظرف السكرت سنتا",
-      loginCardSubtitle: "أدخل بيانات حسابك الشخصي لمعرفة صاحب هديتك",
-      inviteLoadedMsg: "تم تحميل ظرفك المختوم! أدخل اسم المستخدم وكلمة المرور لفتحه.",
+        "كارت كل شخص مشفّر بكلمة مروره الخاصة — ولا أحد يعرف من سيشتري له هديته!",
+      loginCardTitle: "دخول كارت السكرت سنتا",
+      loginCardSubtitle: "أدخل اسم المستخدم وكلمة المرور لتخربش كارتك",
+      inviteLoadedMsg: "كارتك جاهز! أدخل اسم المستخدم وكلمة المرور لتبدأ الخربشة.",
       groupLoadedMsg: "تم تحميل سحب المجموعة! أدخل اسم المستخدم وكلمة المرور الخاصة بك.",
       usernameLabel: "اسم المستخدم",
       usernamePlaceholder: "مثال: sara.4821",
       passwordLabel: "كلمة المرور",
       passwordPlaceholder: "مثال: Holly-48291",
-      loginButton: "تسجيل الدخول وفتح الظرف",
-      loggingIn: "جاري فك تشفير الظرف...",
+      loginButton: "دخول إلى كارت الخربشة",
+      loggingIn: "جاري تجهيز كارتك...",
       loginError:
         "اسم المستخدم أو كلمة المرور غير صحيحة، أو افتح رابط الدعوة الخاص بك أولاً.",
       organizerHint: "هل أنت الأدمن أو تريد تسجيل اسمك في الفورم؟",
       goToFormLink: "سجّل في الفورم",
-      organizerLink: "لوحة الأدمن (رفع Excel)",
+      organizerLink: "لوحة الأدمن (رفع الشيت)",
+      // Scratch Card
       welcomeGreeting: "أهلاً بك يا",
-      logoutBtn: "تسجيل الخروج",
-      envelopeSealedLabel: "بطاقة سكرت سنتا سرّية ومختومة",
-      openEnvelopeBtn: "اكسر الختم واكشف الاسم",
-      envelopeTapHint: "اضغط على الختم الذهبي لكشف اسم الشخص الذي ستشتري له الهدية",
-      buyingGiftFor: "أنت السكرت سنتا السري لـ",
-      recipientWishlistTitle: "♥ تلميحات هديته المفضلة",
-      recipientNoWishlist: "لم تُضف تلميحات هدية لهذا الشخص — فاجئه بذوقك الجميل!",
-      budgetLabel: "الميزانية المقترحة",
-      exchangeDateLabel: "موعد تبادل الهدايا",
-      eventNotesLabel: "رسالة المنظّم",
-      hideNameBtn: "إخفاء الاسم مؤقتاً",
-      // Registration Form
+      logoutBtn: "خروج",
+      buyingGiftFor: "أنت السكرت سنتا لـ",
+      budgetLabel: "الميزانية",
+      exchangeDateLabel: "موعد الهدايا",
+      eventNotesLabel: "رسالة",
+      scratchInstruction: "اخربش الكارت الذهبي بإصبعك أو بالماوس لتعرف مين معاك!",
+      scratchDoneMsg: "مفاجأة سعيدة! 🎄 تم كشف اسم صاحب هديتك.",
+      scratchFoilTitle: "اخربش هنا",
+      scratchFoilSub: "لمعرفة هتجيـب هدية لمين 🎄",
+      recoverScratchBtn: "إعادة تغطية الكارت",
+      // Registration Form (No Wishlist)
       regFormTitle: "فورم التسجيل في السكرت سنتا",
-      regFormSubtitle: "سجّل اسمك وتلميحات هديتك المفضلة لتدخل قرعة هدايا الكريسمس السرية.",
+      regFormSubtitle: "سجّل اسمك لتدخل قرعة هدايا الكريسمس السرية.",
       registeredSoFarLabel: "المسجّلون حالياً:",
       regCardTitle: "بطاقة اشتراك سكرت سنتا",
-      regCardSubtitle: "أدخل بياناتك ليتم إضافتك في السحب العشوائي",
+      regCardSubtitle: "أدخل بياناتك ليتم إضافتك في السحب",
       regNameLabel: "الاسم بالكامل *",
       regNamePlaceholder: "مثال: سارة أحمد",
       regDeptLabel: "القسم / الفريق (اختياري)",
       regDeptPlaceholder: "مثال: التصميم / التسويق",
-      regPhoneLabel: "رقم الواتساب / الموبايل (اختياري - لاستلام بيانات دخولك)",
+      regPhoneLabel: "رقم الواتساب (اختياري)",
       regPhonePlaceholder: "مثال: 01012345678",
-      regWishlistLabel: "تلميحات هديتك المفضلة (اختياري)",
-      regWishlistPlaceholder: "مثال: أحب القهوة المختصة، الشموع المعطرة، أو كتب تطوير الذات...",
-      regWishlistShortPlaceholder: "تلميحات الهدية (اختياري)",
       regSubmitBtn: "تسجيل في قرعة السكرت سنتا 🎄",
       regDuplicateErr: "هذا الاسم مسجّل بالفعل في القائمة! أضف اسم الأب أو اللقب للتمييز.",
       regSendToAdminWaBtn: "إرسال بيانات تسجيلي للأدمن على واتساب",
-      regCopyEntryBtn: "نسخ سطر التسجيل لإرساله للأدمن",
       regAddAnotherBtn: "تسجيل شخص آخر",
       regGoToAdminBtn: "الانتقال إلى لوحة الأدمن",
-      // Admin Panel
-      orgTitle: "لوحة الأدمن — إدارة المشاركين والقرعة",
+      // Admin Panel (Sheet & Form ONLY + Pairing Sidebar)
+      orgTitle: "لوحة الأدمن — إدارة المشاركين والتوزيع",
       orgSubtitle:
-        "اختر الطريقة الأسهل لك: ارفع شيت Excel / CSV، أو استقبل المشاركين من فورم التسجيل، ثم أجرِ القرعة السرية وولّد لكل شخص حسابه — دون أن يظهر لك من اختار من.",
-      storagePages: "لوحة الأدمن • تشفير AES-256-GCM",
-      uploadSectionTitle: "1. إضافة المشاركين (Excel أو فورم التسجيل)",
+        "ارفع شيت Excel / CSV أو سجّل المشاركين عبر الفورم، ويمكنك من اللوحة الجانبية اختيار أو تعديل مين مع مين في أي وقت قبل أو بعد إجراء السحب.",
+      storagePages: "لوحة الأدمن • تحكم كامل",
+      uploadSectionTitle: "1. إضافة المشاركين (الشيت أو الفورم)",
       downloadSampleBtn: "تحميل شيت Excel تجريبي",
       modeExcelTab: "رفع شيت Excel / CSV",
       modeFormTab: "فورم التسجيل",
-      modePasteTab: "لصق سريع",
       dropzoneTitle: "اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار",
-      dropzoneSub: "يدعم .xlsx و .xls و .csv (الاسم، القسم، الموبايل، التلميحات)",
-      googleSheetPlaceholder: "أو الصق رابط Google Sheets عام (Anyone with the link)...",
-      importGoogleBtn: "استيراد الشيت",
-      importingGoogle: "جاري الاستيراد...",
+      dropzoneSub: "يدعم .xlsx و .xls و .csv (الاسم، القسم، واتساب)",
       adminFormTitle: "استقبال المشاركين عبر فورم التسجيل",
       adminFormDesc:
-        "يمكنك فتح الفورم مباشرة على هذا الجهاز ليسجّل كل شخص بنفسه، أو مشاركة رابط الفورم مع فريقك ليصل تسجيل كل شخص إليك عبر واتساب وتضيفه بضغطة واحدة.",
-      adminWaPlaceholder: "رقم واتساب الأدمن لاستقبال ردود الفورم (اختياري، مثال: 01012345678)",
+        "افتح صفحة الفورم المباشرة ليسجّل كل مشارك اسمه بنفسه، أو أضف المشاركين من الفورم السريع أدناه.",
+      adminWaPlaceholder: "رقم واتساب الأدمن (اختياري، مثال: 01012345678)",
       copyFormLinkBtn: "نسخ رابط الفورم",
       openFormNowBtn: "فتح الفورم الآن",
-      inlineFormHeading: "أو أضف مشاركاً مباشرة من الفورم السريع:",
-      inlineFormAddBtn: "+ إضافة المشارك للقائمة",
-      pasteModeHint:
-        "الصق الأسماء (اسم في كل سطر) أو الصق سطور ردود الفورم التي أرسلها المشاركون لك (الاسم، القسم، الموبايل، التلميحات):",
-      manualPastePlaceholder:
-        "محمد مندي, الهندسة, 01012345678, قهوة مختصة\nسارة أحمد, التصميم, 01123456789, شموع معطرة\nأحمد طارق, التسويق, , سماعة بلوتوث",
-      addManualBtn: "+ إضافة الأسماء للقائمة",
+      inlineFormHeading: "إضافة مشارك من الفورم السريع:",
+      inlineFormAddBtn: "+ إضافة للقائمة",
       participantsPreviewTitle: "المشاركون الجاهزون للسحب",
-      exportParticipantsExcelBtn: "تصدير القائمة كـ Excel",
+      exportParticipantsExcelBtn: "تصدير كـ Excel",
       clearListBtn: "مسح القائمة",
-      minParticipantsHint: "يلزم 3 مشاركين على الأقل لإجراء قرعة سرية آمنة.",
+      minParticipantsHint: "يلزم 3 مشاركين على الأقل لإجراء القرعة.",
       colName: "الاسم",
-      colNote: "القسم / ملاحظة",
+      colNote: "القسم",
       colPhone: "واتساب",
-      colWishlist: "تلميحات الهدية",
       colAction: "حذف",
       colShare: "إرسال الدعوة",
       settingsSectionTitle: "2. تفاصيل الاحتفال وإطلاق القرعة",
@@ -116,18 +102,17 @@
       budgetInputPlaceholder: "مثال: 300 جنيه",
       dateInputLabel: "موعد تسليم الهدايا (اختياري)",
       eventDescLabel: "رسالة ترحيبية (اختياري)",
-      eventDescPlaceholder: "مثال: كل عام وأنتم بخير! موعدنا الخميس الساعة 4",
+      eventDescPlaceholder: "مثال: كل عام وأنتم بخير!",
       preventMutualLabel: "منع التبادل المتبادل (ألا يشتري شخصان لبعضهما البعض A ↔ B)",
-      runDrawBtn: "إجراء القرعة العشوائية وتوليد الحسابات",
-      runningDraw: "جاري خلط الأسماء وتشفير الظروف...",
-      drawSuccessTitle: "تمت القرعة بنجاح وأُغلقت الظروف السرية!",
+      runDrawBtn: "إجراء القرعة وتوليد الحسابات",
+      runningDraw: "جاري تجهيز كروت الخربشة...",
+      drawSuccessTitle: "تمت القرعة وتجهيز كروت الخربشة!",
       drawSuccessSub:
-        "كل شخص حصل على اسم عشوائي مشفّر بكلمة مروره فقط. احفظ ملف الحسابات الآن أو أرسل لكل مشارك رسالته الجاهزة على واتساب.",
-      secretNoticeBanner:
-        "لحماية المفاجأة: جدول الحسابات وملف Excel يحتويان فقط على اسم المستخدم وكلمة المرور والرابط المشفّر، ولا يكشفان أبداً لمن سيشتري كل شخص هديته.",
+        "احفظ ملف الحسابات أو أرسل لكل مشارك رسالته على واتساب. ويمكنك تعديل مين مع مين في أي وقت من اللوحة الجانبية وتحديث الروابط فوراً.",
+      pairingsUpdatedToast: "تم حفظ تعديلات التوزيع وتحديث جميع الروابط وملفات التحميل بنجاح!",
       groupLinkTitle: "رابط واحد مشترك للمجموعة كلها (اختياري)",
       groupLinkSub:
-        "يمكنك إرسال هذا الرابط في جروب الفريق، ثم إرسال اسم المستخدم وكلمة المرور لكل شخص على حدة.",
+        "أرسل هذا الرابط في الجروب، ثم أرسل لكل شخص اسم المستخدم وكلمة المرور الخاصة به.",
       copyGroupLinkBtn: "نسخ الرابط المشترك",
       downloadExcelCreds: "تحميل ملف Excel بالحسابات",
       downloadCsvCreds: "تحميل CSV",
@@ -135,6 +120,25 @@
       copyInviteBtn: "نسخ الدعوة",
       copiedLabel: "تم النسخ!",
       whatsappBtn: "واتساب",
+      // Admin Side Panel (Manual Pairing)
+      sidebarPairingTitle: "تخصيص وتعديل مين مع مين",
+      sidebarPairingSub:
+        'اتركه "عشوائي" للتوزيع التلقائي، أو اختر يدوياً من سيشتري هدية لمن — ويمكنك تعديل أي شخص حتى بعد السحب.',
+      sidebarPairingLiveSub:
+        "التوزيع الحالي للسحب — يمكنك تغيير أي شخص مع أي شخص آخر ثم اضغط حفظ لتحديث الروابط فوراً.",
+      sidebarShuffleBtn: "توزيع عشوائي للمعاينة",
+      sidebarResetBtn: "تصفير",
+      sidebarEmptyHint:
+        "أضف 3 مشاركين على الأقل من الشيت أو الفورم ليظهروا هنا وتتحكم في توزيعهم.",
+      sidebarRandomOption: "🎲 عشوائي (تلقائي)",
+      sidebarPinnedBadge: "مثبّت",
+      sidebarRandomBadge: "عشوائي",
+      sidebarLiveBadge: "حالي",
+      sidebarGivesTo: "يشتري هدية لـ:",
+      sidebarSaveLiveBtn: "حفظ التعديلات وتحديث الروابط",
+      sidebarDuplicateErr: "لا يمكن اختيار نفس الشخص لأكثر من مُهدي واحد!",
+      sidebarUnsolvableErr:
+        "التخصيص الحالي يترك شخصاً واحداً متبقياً على نفسه — عدّل أحد الاختيارات المثبتة.",
     },
     en: {
       brandTitle: "Secret Santa",
@@ -145,96 +149,82 @@
       snowOn: "Pause Snow",
       snowOff: "Let It Snow",
       langToggle: "عربي",
-      heroTitle: "Holiday magic begins with a secret gift",
+      heroTitle: "Scratch your Christmas card to see your match!",
       heroSubtitle:
-        "Sign in with the username and password from your admin to unseal your encrypted Secret Santa envelope — completely private, so nobody knows who has them.",
-      privacyGuaranteeTitle: "AES-256 Encrypted & 100% Private",
+        "Sign in with your username and password from the admin and scratch the gold-foil card to discover who you are gifting — 100% private so nobody knows who has them.",
+      privacyGuaranteeTitle: "100% Sealed Privacy",
       privacyGuaranteeBody:
-        "Every envelope is encrypted with that person's password. Even the admin never sees who drew whom.",
-      loginCardTitle: "Open Your Secret Envelope",
-      loginCardSubtitle: "Enter your personal credentials to see who you're gifting",
-      inviteLoadedMsg: "Your sealed envelope is ready! Enter your username and password to open it.",
+        "Each card is encrypted with its own password — nobody knows who is buying them a gift.",
+      loginCardTitle: "Open Your Scratch Card",
+      loginCardSubtitle: "Enter your username and password to scratch & reveal",
+      inviteLoadedMsg: "Your scratch card is ready! Enter your username and password.",
       groupLoadedMsg: "Group draw loaded! Enter your personal username and password.",
       usernameLabel: "Username",
       usernamePlaceholder: "e.g. sara.4821",
       passwordLabel: "Password",
       passwordPlaceholder: "e.g. Holly-48291",
-      loginButton: "Sign In & Open Envelope",
-      loggingIn: "Decrypting your envelope...",
+      loginButton: "Enter Scratch Card",
+      loggingIn: "Preparing your card...",
       loginError:
         "Invalid username or password, or please open your personal invite link first.",
       organizerHint: "Are you the admin, or signing up via the form?",
       goToFormLink: "Register via Form",
-      organizerLink: "Admin Panel (Excel Upload)",
+      organizerLink: "Admin Panel (Sheet Upload)",
+      // Scratch Card
       welcomeGreeting: "Welcome,",
       logoutBtn: "Sign Out",
-      envelopeSealedLabel: "Sealed Secret Santa Invitation",
-      openEnvelopeBtn: "Break Wax Seal & Reveal",
-      envelopeTapHint: "Click the gold wax seal to reveal who you are buying a gift for",
       buyingGiftFor: "You are the Secret Santa for",
-      recipientWishlistTitle: "♥ Their Gift Hints & Wishlist",
-      recipientNoWishlist: "No gift hints were included — surprise them!",
-      budgetLabel: "Suggested Budget",
-      exchangeDateLabel: "Gift Exchange Date",
-      eventNotesLabel: "Organizer Note",
-      hideNameBtn: "Hide Name",
+      budgetLabel: "Budget",
+      exchangeDateLabel: "Exchange Date",
+      eventNotesLabel: "Note",
+      scratchInstruction: "Scratch the golden foil with your finger or mouse to reveal your match!",
+      scratchDoneMsg: "Merry Christmas! 🎄 Your Secret Santa match is revealed.",
+      scratchFoilTitle: "SCRATCH HERE",
+      scratchFoilSub: "to reveal your Secret Santa match 🎄",
+      recoverScratchBtn: "Cover Card Again",
       // Registration Form
       regFormTitle: "Secret Santa Registration Form",
-      regFormSubtitle: "Enter your name and gift hints to join the Christmas Secret Santa draw.",
+      regFormSubtitle: "Enter your name to join the Christmas Secret Santa draw.",
       registeredSoFarLabel: "Registered so far:",
       regCardTitle: "Join Secret Santa",
-      regCardSubtitle: "Fill out your info to be included in the random draw",
+      regCardSubtitle: "Fill out your info to be included in the draw",
       regNameLabel: "Full Name *",
       regNamePlaceholder: "e.g. Sara Ahmed",
       regDeptLabel: "Department / Team (optional)",
       regDeptPlaceholder: "e.g. Design / Marketing",
-      regPhoneLabel: "WhatsApp / Phone (optional - to receive your login)",
+      regPhoneLabel: "WhatsApp (optional)",
       regPhonePlaceholder: "e.g. 01012345678",
-      regWishlistLabel: "Gift Hints & Wishlist (optional)",
-      regWishlistPlaceholder: "e.g. Specialty coffee, scented candles, cozy scarf...",
-      regWishlistShortPlaceholder: "Gift hints (optional)",
       regSubmitBtn: "Register for Secret Santa 🎄",
       regDuplicateErr: "This name is already registered! Add a last name to distinguish.",
       regSendToAdminWaBtn: "Send My Registration to Admin on WhatsApp",
-      regCopyEntryBtn: "Copy Registration Line for Admin",
       regAddAnotherBtn: "Register Another Person",
       regGoToAdminBtn: "Go to Admin Panel",
       // Admin Panel
-      orgTitle: "Admin Panel — Manage Participants & Draw",
+      orgTitle: "Admin Panel — Participants & Pairing Control",
       orgSubtitle:
-        "Upload an Excel/CSV sheet or collect sign-ups through the Registration Form, then run the encrypted Secret Santa draw — without ever seeing who drew whom.",
-      storagePages: "Admin Panel • AES-256-GCM Encrypted",
-      uploadSectionTitle: "1. Add Participants (Excel or Registration Form)",
+        "Upload an Excel/CSV sheet or register participants via the Form. Use the side panel to choose or edit who is paired with whom before or after the draw.",
+      storagePages: "Admin Panel • Full Control",
+      uploadSectionTitle: "1. Add Participants (Sheet or Form)",
       downloadSampleBtn: "Download Sample Excel Sheet",
       modeExcelTab: "Upload Excel / CSV",
       modeFormTab: "Registration Form",
-      modePasteTab: "Quick Paste",
       dropzoneTitle: "Drop an Excel or CSV file here, or click to browse",
-      dropzoneSub: "Supports .xlsx, .xls, and .csv (Name, Dept, Phone, Wishlist)",
-      googleSheetPlaceholder: "Or paste a public Google Sheets URL...",
-      importGoogleBtn: "Import Sheet",
-      importingGoogle: "Importing...",
+      dropzoneSub: "Supports .xlsx, .xls, and .csv (Name, Dept, WhatsApp)",
       adminFormTitle: "Collect Sign-Ups via Registration Form",
       adminFormDesc:
-        "Open the Form directly on this device for walk-up sign-ups, or share the Form link so teammates can register and send their entry directly to your WhatsApp.",
-      adminWaPlaceholder: "Admin WhatsApp number for remote replies (optional, e.g. 01012345678)",
+        "Open the Form directly for sign-ups, or add participants right here using the quick form.",
+      adminWaPlaceholder: "Admin WhatsApp number (optional, e.g. 01012345678)",
       copyFormLinkBtn: "Copy Form Link",
       openFormNowBtn: "Open Form Now",
-      inlineFormHeading: "Or add a participant directly using the quick form:",
-      inlineFormAddBtn: "+ Add Participant to List",
-      pasteModeHint:
-        "Paste names (one per line) or paste form replies sent by participants (Name, Dept, Phone, Wishlist):",
-      manualPastePlaceholder:
-        "Mohamed Mondy, Engineering, 01012345678, Specialty coffee\nSara Ahmed, Design, 01123456789, Scented candles\nAhmed Tarek, Marketing, , Notebook",
-      addManualBtn: "+ Add Names to List",
+      inlineFormHeading: "Quick Add via Form:",
+      inlineFormAddBtn: "+ Add to List",
       participantsPreviewTitle: "Participants Ready for the Draw",
-      exportParticipantsExcelBtn: "Export List as Excel",
+      exportParticipantsExcelBtn: "Export Excel",
       clearListBtn: "Clear List",
-      minParticipantsHint: "At least 3 participants are required for a secret draw.",
+      minParticipantsHint: "At least 3 participants are required.",
       colName: "Name",
-      colNote: "Department / Note",
+      colNote: "Department",
       colPhone: "WhatsApp",
-      colWishlist: "Gift Hints",
       colAction: "Remove",
       colShare: "Share Invite",
       settingsSectionTitle: "2. Event Settings & Launch",
@@ -244,18 +234,17 @@
       budgetInputPlaceholder: "e.g. $25 / 300 EGP",
       dateInputLabel: "Exchange Date (optional)",
       eventDescLabel: "Welcome Note (optional)",
-      eventDescPlaceholder: "e.g. Merry Christmas! Gift exchange is Thursday at 4 PM",
+      eventDescPlaceholder: "e.g. Merry Christmas!",
       preventMutualLabel: "Prevent mutual pairs (no two people draw each other A ↔ B)",
-      runDrawBtn: "Run Secret Draw & Generate Logins",
-      runningDraw: "Shuffling & encrypting envelopes...",
-      drawSuccessTitle: "The Secret Draw Is Sealed!",
+      runDrawBtn: "Run Draw & Generate Scratch Cards",
+      runningDraw: "Encrypting scratch cards...",
+      drawSuccessTitle: "Scratch Cards Are Ready!",
       drawSuccessSub:
-        "Every participant's match is encrypted with their own password. Download the credentials file or share each invite via WhatsApp.",
-      secretNoticeBanner:
-        "Spoiler-Free Guarantee: The credentials table and Excel file only include usernames, passwords, and encrypted links — matches are never exposed.",
+        "Download the credentials file or share via WhatsApp. You can still edit any pairing in the side panel and update all links instantly.",
+      pairingsUpdatedToast: "Pairing changes saved and all invite links updated!",
       groupLinkTitle: "Single Shared Group Link (Optional)",
       groupLinkSub:
-        "Drop this one link in your group chat, then send each person their private username & password.",
+        "Drop this one link in your group chat, then DM each person their username & password.",
       copyGroupLinkBtn: "Copy Shared Link",
       downloadExcelCreds: "Download Excel Credentials",
       downloadCsvCreds: "Download CSV",
@@ -263,6 +252,25 @@
       copyInviteBtn: "Copy Invite",
       copiedLabel: "Copied!",
       whatsappBtn: "WhatsApp",
+      // Sidebar
+      sidebarPairingTitle: "Choose & Edit Who Gets Whom",
+      sidebarPairingSub:
+        'Leave on "Random" for automatic matching, or manually pick specific pairs — you can also edit pairings after the draw.',
+      sidebarPairingLiveSub:
+        "Live draw pairings — swap or adjust any person, then click Save to refresh the encrypted invite links.",
+      sidebarShuffleBtn: "Preview Random Mix",
+      sidebarResetBtn: "Reset",
+      sidebarEmptyHint:
+        "Add at least 3 participants via Sheet or Form to control pairings here.",
+      sidebarRandomOption: "🎲 Random (Auto)",
+      sidebarPinnedBadge: "Pinned",
+      sidebarRandomBadge: "Random",
+      sidebarLiveBadge: "Active",
+      sidebarGivesTo: "Gifts to:",
+      sidebarSaveLiveBtn: "Save Changes & Update Links",
+      sidebarDuplicateErr: "The same recipient cannot be assigned to two givers!",
+      sidebarUnsolvableErr:
+        "Current manual picks leave one participant matched with themselves — adjust one pick.",
     },
   };
 
@@ -357,16 +365,12 @@
     return JSON.parse(decoder.decode(plainBuf));
   }
 
-  // Normalize Egyptian & international phone numbers for WhatsApp wa.me links
   function normalizeWhatsAppPhone(raw) {
     if (!raw) return "";
     let digits = String(raw).replace(/[^\d+]/g, "");
     if (digits.startsWith("+")) digits = digits.slice(1);
     if (digits.startsWith("00")) digits = digits.slice(2);
-    // Egyptian local mobile format: 010/011/012/015xxxxxxxx -> 201xxxxxxxxx
-    if (/^01[0125]\d{8}$/.test(digits)) {
-      digits = "2" + digits;
-    }
+    if (/^01[0125]\d{8}$/.test(digits)) digits = "2" + digits;
     return digits.length >= 10 ? digits : "";
   }
 
@@ -377,7 +381,7 @@
   }
 
   // ============================================================
-  // 3. Credentials & Secret Santa Matching Engine
+  // 3. Credentials & Constrained Secret Santa Matching Solver
   // ============================================================
   const FESTIVE_WORDS = [
     "Holly", "Snow", "Pine", "Star", "Bell", "Noel", "Frost", "Gift",
@@ -438,48 +442,139 @@
     return `${w}-${d}`;
   }
 
-  function createSecretSantaMatching(list, preventMutualPairs) {
-    const n = list.length;
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = secureRandomInt(0, i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  /**
+   * Solves a valid Secret Santa bijection respecting Admin's manually pinned pairs.
+   * pinnedMap: Record<giverIndex, recipientIndex>
+   * Returns perm: number[] where perm[giverIdx] = recipientIdx.
+   */
+  function solveConstrainedMatching(n, pinnedMap, preventMutualPairs) {
     if (n < 3) throw new Error("At least 3 participants required.");
 
-    const sattolo = () => {
+    const perm = new Array(n).fill(-1);
+    const usedRecipients = new Set();
+
+    for (const [gKey, rVal] of Object.entries(pinnedMap || {})) {
+      const g = Number(gKey);
+      const r = Number(rVal);
+      if (!Number.isInteger(g) || !Number.isInteger(r) || g < 0 || g >= n || r < 0 || r >= n) {
+        continue;
+      }
+      if (g === r) {
+        throw new Error(COPY[state.lang].sidebarUnsolvableErr);
+      }
+      if (usedRecipients.has(r)) {
+        throw new Error(COPY[state.lang].sidebarDuplicateErr);
+      }
+      perm[g] = r;
+      usedRecipients.add(r);
+    }
+
+    const freeGivers = [];
+    const freeRecipients = [];
+    for (let i = 0; i < n; i++) {
+      if (perm[i] === -1) freeGivers.push(i);
+      if (!usedRecipients.has(i)) freeRecipients.push(i);
+    }
+
+    if (freeGivers.length === 0) {
+      return perm;
+    }
+
+    // Special check: 1 free giver and 1 free recipient who are the same person
+    if (freeGivers.length === 1 && freeGivers[0] === freeRecipients[0]) {
+      throw new Error(COPY[state.lang].sidebarUnsolvableErr);
+    }
+
+    // If no pins at all and preventMutualPairs is enabled, use crisp Sattolo single cycle
+    if (freeGivers.length === n && preventMutualPairs) {
       const order = Array.from({ length: n }, (_, i) => i);
       for (let i = n - 1; i > 0; i--) {
         const j = secureRandomInt(0, i);
         [order[i], order[j]] = [order[j], order[i]];
       }
-      const perm = new Array(n);
       for (let i = 0; i < n; i++) perm[order[i]] = order[(i + 1) % n];
       return perm;
-    };
-
-    const derangement = () => {
-      for (let attempt = 0; attempt < 256; attempt++) {
-        const arr = Array.from({ length: n }, (_, i) => i);
-        for (let i = n - 1; i > 0; i--) {
-          const j = secureRandomInt(0, i + 1);
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        if (arr.every((v, i) => v !== i)) return arr;
-      }
-      return sattolo();
-    };
-
-    const perm = preventMutualPairs ? sattolo() : derangement();
-
-    const seen = new Set();
-    for (let i = 0; i < n; i++) {
-      const r = perm[i];
-      if (r === i || seen.has(r)) throw new Error("Matching invariant error");
-      seen.add(r);
-      if (preventMutualPairs && perm[r] === i) throw new Error("Mutual pair invariant error");
     }
 
-    return list.map((giver, i) => ({ giver, recipient: list[perm[i]] }));
+    const checkNoMutual = (candidatePerm) => {
+      for (let i = 0; i < n; i++) {
+        // Only enforce no-mutual on non-pinned pairs (respect Admin's explicit manual pins!)
+        const isPinned = pinnedMap && pinnedMap[i] !== undefined;
+        const r = candidatePerm[i];
+        const partnerPinned = pinnedMap && pinnedMap[r] !== undefined;
+        if (!isPinned && !partnerPinned && candidatePerm[r] === i) {
+          return false;
+        }
+      }
+      return true;
+    };
+
+    // Fast randomized attempts respecting no-self-match + optional no-mutual
+    const maxAttempts = 500;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const shuffled = shuffleArray(freeRecipients);
+      let ok = true;
+      for (let k = 0; k < freeGivers.length; k++) {
+        if (freeGivers[k] === shuffled[k]) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+
+      const candidate = perm.slice();
+      for (let k = 0; k < freeGivers.length; k++) {
+        candidate[freeGivers[k]] = shuffled[k];
+      }
+      if (preventMutualPairs && attempt < 350 && !checkNoMutual(candidate)) {
+        continue;
+      }
+      return candidate;
+    }
+
+    // Deterministic randomized backtracking fallback (guaranteed to find solution if one exists)
+    const remainingSet = new Set(freeRecipients);
+    const orderedGivers = freeGivers.slice().sort((a, b) => {
+      const aSelf = remainingSet.has(a) ? 0 : 1;
+      const bSelf = remainingSet.has(b) ? 0 : 1;
+      return aSelf - bSelf;
+    });
+
+    const candidate = perm.slice();
+    const used = new Set(usedRecipients);
+
+    function backtrack(idx) {
+      if (idx === orderedGivers.length) return true;
+      const g = orderedGivers[idx];
+      const choices = shuffleArray(freeRecipients.filter((r) => !used.has(r) && r !== g));
+      for (const r of choices) {
+        candidate[g] = r;
+        used.add(r);
+        if (backtrack(idx + 1)) return true;
+        used.delete(r);
+        candidate[g] = -1;
+      }
+      return false;
+    }
+
+    if (backtrack(0)) {
+      return candidate;
+    }
+
+    throw new Error(COPY[state.lang].sidebarUnsolvableErr);
   }
 
   // ============================================================
-  // 4. Spreadsheet Parsing & Export (SheetJS)
+  // 4. Spreadsheet Parsing (No Wishlist Column)
   // ============================================================
   const NAME_HEADERS = new Set([
     "name", "full name", "fullname", "participant", "person", "employee", "member",
@@ -492,10 +587,6 @@
   const PHONE_HEADERS = new Set([
     "phone", "mobile", "whatsapp", "tel", "number", "contact",
     "موبايل", "الموبايل", "هاتف", "الهاتف", "واتساب", "رقم", "رقم الهاتف", "رقم الموبايل", "رقم الواتساب",
-  ]);
-  const WISHLIST_HEADERS = new Set([
-    "wishlist", "wish", "wishes", "gift", "gifts", "gift hint", "gift hints", "gift ideas", "hint", "hints",
-    "هدية", "هديه", "الهدية", "المفضلة", "المفضله", "تلميحات", "تلميحات الهدية", "تلميحات الهديه", "تلميحات مبدئية", "أفكار الهدية", "رغبات",
   ]);
 
   function normCell(v) {
@@ -512,35 +603,22 @@
     const dName = first.findIndex((h) => NAME_HEADERS.has(h) || h.includes("الاسم") || h.includes("full name"));
     const dNote = first.findIndex((h) => NOTE_HEADERS.has(h) || h.includes("القسم") || h.includes("ملاحظ") || h.includes("department"));
     const dPhone = first.findIndex((h) => PHONE_HEADERS.has(h) || h.includes("واتساب") || h.includes("موبايل") || h.includes("phone") || h.includes("whatsapp"));
-    const dWish = first.findIndex((h) => WISHLIST_HEADERS.has(h) || h.includes("تلميح") || h.includes("هدي") || h.includes("wish") || h.includes("gift"));
 
     let nameCol = 0;
     let noteCol = -1;
     let phoneCol = -1;
-    let wishCol = -1;
     let startRow = 0;
 
-    if (dName !== -1 || dNote !== -1 || dPhone !== -1 || dWish !== -1) {
+    if (dName !== -1 || dNote !== -1 || dPhone !== -1) {
       nameCol = dName !== -1 ? dName : 0;
       noteCol = dNote;
       phoneCol = dPhone;
-      wishCol = dWish;
       startRow = 1;
     } else {
       const maxCols = Math.max(...rows.slice(0, 10).map((r) => r.length));
-      if (maxCols >= 4) {
+      if (maxCols >= 3) {
         noteCol = 1;
         phoneCol = 2;
-        wishCol = 3;
-      } else if (maxCols === 3) {
-        noteCol = 1;
-        // Detect if col 2 looks like phone or wishlist
-        const sampleCol2 = rows.slice(0, 5).map((r) => normCell(r[2])).filter(Boolean);
-        if (sampleCol2.length && sampleCol2.every(looksLikePhone)) {
-          phoneCol = 2;
-        } else {
-          wishCol = 2;
-        }
       } else if (maxCols === 2) {
         const sampleCol1 = rows.slice(0, 5).map((r) => normCell(r[1])).filter(Boolean);
         if (sampleCol1.length && sampleCol1.every(looksLikePhone)) {
@@ -570,7 +648,6 @@
         displayName: displayName.slice(0, 80),
         note: noteCol >= 0 ? normCell(row[noteCol]).slice(0, 140) : "",
         phone: phoneCol >= 0 ? normCell(row[phoneCol]).slice(0, 30) : "",
-        wishlist: wishCol >= 0 ? normCell(row[wishCol]).slice(0, 400) : "",
       });
     }
     return { participants, duplicatesRemoved };
@@ -578,15 +655,6 @@
 
   function parseWorkbookArrayBuffer(buf) {
     const wb = window.XLSX.read(buf, { type: "array", codepage: 65001 });
-    const sheet = wb.Sheets[wb.SheetNames[0]];
-    const rows = window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: false });
-    return parseRowsToParticipants(rows);
-  }
-
-  function parseCsvText(raw) {
-    const clean = raw.replace(/^\uFEFF/, "").trim();
-    if (!clean) return { participants: [], duplicatesRemoved: 0 };
-    const wb = window.XLSX.read(clean, { type: "string" });
     const sheet = wb.Sheets[wb.SheetNames[0]];
     const rows = window.XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", blankrows: false });
     return parseRowsToParticipants(rows);
@@ -616,7 +684,212 @@
   }
 
   // ============================================================
-  // 5. App State & Local Persistence
+  // 5. Interactive Christmas Gold-Foil Scratch Card Controller
+  // ============================================================
+  const scratchState = {
+    isDrawing: false,
+    isCleared: false,
+    lastX: 0,
+    lastY: 0,
+    strokeCount: 0,
+  };
+
+  function paintScratchFoil() {
+    const canvas = document.getElementById("scratch-canvas");
+    const container = document.getElementById("scratch-card-inner");
+    if (!canvas || !container) return;
+
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(280, Math.round(rect.width));
+    const h = Math.max(360, Math.round(rect.height));
+
+    canvas.width = w;
+    canvas.height = h;
+    canvas.classList.remove("cleared");
+    scratchState.isDrawing = false;
+    scratchState.isCleared = false;
+    scratchState.strokeCount = 0;
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.globalCompositeOperation = "source-over";
+
+    // Rich metallic gold & crimson Christmas foil gradient
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#d7ab54");
+    grad.addColorStop(0.32, "#f2d68d");
+    grad.addColorStop(0.58, "#c29138");
+    grad.addColorStop(0.84, "#e8c46e");
+    grad.addColorStop(1, "#a67827");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle festive diagonal shimmer stripes
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 248, 224, 0.22)";
+    ctx.lineWidth = 14;
+    for (let x = -h; x < w + h; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Inner decorative crimson & gold holiday border
+    ctx.strokeStyle = "rgba(127, 20, 36, 0.42)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+
+    ctx.strokeStyle = "rgba(255, 250, 232, 0.5)";
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+    ctx.setLineDash([]);
+
+    // Decorative stars / snowflakes on foil
+    ctx.fillStyle = "rgba(127, 20, 36, 0.28)";
+    const stars = [
+      [58, 60], [w - 58, 60], [58, h - 60], [w - 58, h - 60],
+      [w * 0.25, 76], [w * 0.75, 76], [w * 0.25, h - 76], [w * 0.75, h - 76],
+    ];
+    ctx.font = "20px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    stars.forEach(([sx, sy]) => ctx.fillText("✦", sx, sy));
+
+    // Center crimson medallion badge on foil
+    const cx = w / 2;
+    const cy = h / 2 - 42;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+    ctx.fillStyle = "#8e172a";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#f7dfa2";
+    ctx.stroke();
+
+    ctx.fillStyle = "#fce7ad";
+    ctx.font = "30px serif";
+    ctx.fillText("🎁", cx, cy + 2);
+
+    // Foil text prompts
+    const t = COPY[state.lang];
+    ctx.fillStyle = "#3f1c0b";
+    ctx.font = `700 30px ${state.lang === "ar" ? "Cairo, sans-serif" : "'Playfair Display', serif"}`;
+    ctx.fillText(t.scratchFoilTitle, cx, h / 2 + 28);
+
+    ctx.fillStyle = "#5c2b12";
+    ctx.font = `600 16px ${state.lang === "ar" ? "Cairo, sans-serif" : "'Plus Jakarta Sans', sans-serif"}`;
+    ctx.fillText(t.scratchFoilSub, cx, h / 2 + 64);
+
+    // Reset status bar
+    document.getElementById("scratch-percent-label").textContent = "0%";
+    document.getElementById("scratch-status-text").textContent = t.scratchInstruction;
+    document.getElementById("reset-scratch-btn").classList.add("hidden");
+  }
+
+  function computeScratchedPercent(canvas) {
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const { width, height } = canvas;
+    if (!width || !height) return 0;
+    const data = ctx.getImageData(0, 0, width, height).data;
+    let cleared = 0;
+    let total = 0;
+    // Sample every 12th pixel for instant performance on mobile & desktop
+    const stride = 4 * 12;
+    for (let i = 3; i < data.length; i += stride) {
+      total++;
+      if (data[i] < 40) cleared++;
+    }
+    return total ? Math.round((cleared / total) * 100) : 0;
+  }
+
+  function initScratchCanvasEvents() {
+    const canvas = document.getElementById("scratch-canvas");
+    if (!canvas) return;
+
+    const getPos = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height,
+      };
+    };
+
+    const scratchTo = (x, y, isStart) => {
+      if (scratchState.isCleared) return;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 44;
+
+      ctx.beginPath();
+      if (isStart) {
+        ctx.arc(x, y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.moveTo(scratchState.lastX, scratchState.lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+      scratchState.lastX = x;
+      scratchState.lastY = y;
+      scratchState.strokeCount++;
+
+      if (scratchState.strokeCount % 6 === 0) {
+        const pct = computeScratchedPercent(canvas);
+        document.getElementById("scratch-percent-label").textContent = `${Math.min(100, pct)}%`;
+        if (pct >= 42 && !scratchState.isCleared) {
+          scratchState.isCleared = true;
+          canvas.classList.add("cleared");
+          document.getElementById("scratch-percent-label").textContent = "100%";
+          document.getElementById("scratch-status-text").textContent = COPY[state.lang].scratchDoneMsg;
+          document.getElementById("reset-scratch-btn").classList.remove("hidden");
+          playHolidayChime();
+        }
+      }
+    };
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (scratchState.isCleared) return;
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      scratchState.isDrawing = true;
+      const pos = getPos(e);
+      scratchTo(pos.x, pos.y, true);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!scratchState.isDrawing || scratchState.isCleared) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      scratchTo(pos.x, pos.y, false);
+    });
+
+    const endDraw = () => {
+      if (!scratchState.isDrawing) return;
+      scratchState.isDrawing = false;
+      if (!scratchState.isCleared) {
+        const pct = computeScratchedPercent(canvas);
+        document.getElementById("scratch-percent-label").textContent = `${Math.min(100, pct)}%`;
+        if (pct >= 42) {
+          scratchState.isCleared = true;
+          canvas.classList.add("cleared");
+          document.getElementById("scratch-percent-label").textContent = "100%";
+          document.getElementById("scratch-status-text").textContent = COPY[state.lang].scratchDoneMsg;
+          document.getElementById("reset-scratch-btn").classList.remove("hidden");
+          playHolidayChime();
+        }
+      }
+    };
+
+    canvas.addEventListener("pointerup", endDraw);
+    canvas.addEventListener("pointercancel", endDraw);
+  }
+
+  // ============================================================
+  // 6. App State & Local Persistence
   // ============================================================
   function loadDraftParticipants() {
     try {
@@ -639,15 +912,16 @@
     lang: localStorage.getItem("ss_lang") === "en" ? "en" : "ar",
     snowEnabled: localStorage.getItem("ss_snow") !== "off",
     view: "login", // "login" | "reveal" | "form" | "organizer"
-    adminMode: "excel", // "excel" | "form" | "paste"
+    adminMode: "excel", // "excel" | "form"
     urlSingleCard: null,
     urlGroupVaults: null,
     remoteFormAdminPhone: "",
     remoteFormEventTitle: "",
-    lastSubmittedFormEntry: null,
     currentEnvelope: null,
     participants: loadDraftParticipants(),
-    lastDraw: null,
+    pinnedPairs: {}, // pre-draw Record<giverIdx, recipientIdx>
+    // Post-draw state with live editable pairings (keeps same usernames & passwords!)
+    lastDraw: null, // { eventTitle, budget, exchangeDate, description, members: [{displayName, note, phone, username, password}], perm: number[], livePermDraft: number[], credentials: [...], groupUrl }
   };
 
   function getBaseUrl() {
@@ -713,7 +987,7 @@
   }
 
   // ============================================================
-  // 6. UI Rendering & Localization
+  // 7. UI Rendering & Admin Pairing Sidebar
   // ============================================================
   function applyLanguage() {
     const t = COPY[state.lang];
@@ -735,8 +1009,14 @@
 
     updateInviteBanner();
     renderParticipantsTable();
+    renderPairingSidebar();
     if (state.lastDraw) renderCredentialsTable();
-    if (state.currentEnvelope) renderRevealContent();
+    if (state.currentEnvelope) {
+      renderRevealContent();
+      if (!scratchState.isCleared && state.view === "reveal") {
+        paintScratchFoil();
+      }
+    }
   }
 
   function updateInviteBanner() {
@@ -779,6 +1059,11 @@
       document.getElementById("form-registered-count").textContent = String(state.participants.length);
     }
 
+    if (view === "reveal" && state.currentEnvelope) {
+      renderRevealContent();
+      requestAnimationFrame(() => paintScratchFoil());
+    }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -786,14 +1071,11 @@
     state.adminMode = mode;
     document.getElementById("admin-mode-excel").classList.toggle("active", mode === "excel");
     document.getElementById("admin-mode-form").classList.toggle("active", mode === "form");
-    document.getElementById("admin-mode-paste").classList.toggle("active", mode === "paste");
     document.getElementById("admin-mode-excel").setAttribute("aria-selected", String(mode === "excel"));
     document.getElementById("admin-mode-form").setAttribute("aria-selected", String(mode === "form"));
-    document.getElementById("admin-mode-paste").setAttribute("aria-selected", String(mode === "paste"));
 
     document.getElementById("admin-panel-excel").classList.toggle("hidden", mode !== "excel");
     document.getElementById("admin-panel-form").classList.toggle("hidden", mode !== "form");
-    document.getElementById("admin-panel-paste").classList.toggle("hidden", mode !== "paste");
   }
 
   function renderParticipantsTable() {
@@ -841,10 +1123,6 @@
       phoneSpan.textContent = p.phone || "—";
       tdPhone.appendChild(phoneSpan);
 
-      const tdWish = document.createElement("td");
-      tdWish.style.color = "var(--ink-light-muted)";
-      tdWish.textContent = p.wishlist || "—";
-
       const tdAct = document.createElement("td");
       tdAct.style.width = "58px";
       const delBtn = document.createElement("button");
@@ -855,21 +1133,225 @@
       delBtn.setAttribute("aria-label", `Remove ${p.displayName}`);
       delBtn.addEventListener("click", () => {
         state.participants.splice(idx, 1);
+        state.pinnedPairs = {};
         renderParticipantsTable();
+        renderPairingSidebar();
       });
       tdAct.appendChild(delBtn);
 
-      tr.append(tdIdx, tdName, tdNote, tdPhone, tdWish, tdAct);
+      tr.append(tdIdx, tdName, tdNote, tdPhone, tdAct);
       tbody.appendChild(tr);
     });
+  }
+
+  function showSidebarConflict(msg) {
+    const box = document.getElementById("sidebar-conflict-banner");
+    const txt = document.getElementById("sidebar-conflict-text");
+    if (!msg) {
+      box.classList.add("hidden");
+      return;
+    }
+    txt.textContent = msg;
+    box.classList.remove("hidden");
+  }
+
+  function renderPairingSidebar() {
+    const t = COPY[state.lang];
+    const listEl = document.getElementById("sidebar-pairing-list");
+    const emptyHint = document.getElementById("sidebar-empty-hint");
+    const subEl = document.getElementById("sidebar-pairing-sub");
+    const shuffleBtn = document.getElementById("sidebar-shuffle-btn");
+    const resetBtn = document.getElementById("sidebar-reset-btn");
+    const saveLiveBtn = document.getElementById("sidebar-save-live-btn");
+
+    showSidebarConflict(null);
+
+    const isLiveEdit = Boolean(state.lastDraw);
+    const people = isLiveEdit ? state.lastDraw.members : state.participants;
+
+    subEl.textContent = isLiveEdit ? t.sidebarPairingLiveSub : t.sidebarPairingSub;
+    shuffleBtn.disabled = people.length < 3;
+    resetBtn.disabled = people.length < 3;
+    resetBtn.classList.toggle("hidden", isLiveEdit);
+
+    if (people.length < 3) {
+      emptyHint.classList.remove("hidden");
+      listEl.classList.add("hidden");
+      saveLiveBtn.classList.add("hidden");
+      return;
+    }
+
+    emptyHint.classList.add("hidden");
+    listEl.classList.remove("hidden");
+
+    // Check duplicate recipients in current draft
+    const activeMap = isLiveEdit ? state.lastDraw.livePermDraft : state.pinnedPairs;
+    const recipientCounts = new Map();
+    Object.values(activeMap).forEach((r) => {
+      if (r !== undefined && r !== null && r !== -1) {
+        recipientCounts.set(r, (recipientCounts.get(r) || 0) + 1);
+      }
+    });
+
+    let hasConflict = false;
+    listEl.innerHTML = "";
+
+    people.forEach((giver, gIdx) => {
+      const assigned = isLiveEdit
+        ? state.lastDraw.livePermDraft[gIdx]
+        : state.pinnedPairs[gIdx];
+      const isPinned = assigned !== undefined && assigned !== -1;
+      const isDuplicate = isPinned && (recipientCounts.get(assigned) || 0) > 1;
+      const isSelf = isPinned && assigned === gIdx;
+      if (isDuplicate || isSelf) hasConflict = true;
+
+      const row = document.createElement("div");
+      row.className = `pairing-row${isDuplicate || isSelf ? " conflict" : isPinned ? " pinned" : ""}`;
+
+      const head = document.createElement("div");
+      head.className = "pairing-giver-head";
+
+      const gName = document.createElement("span");
+      gName.textContent = giver.displayName;
+
+      const badge = document.createElement("span");
+      badge.className = "pairing-badge";
+      badge.textContent = isLiveEdit
+        ? t.sidebarLiveBadge
+        : isPinned
+        ? t.sidebarPinnedBadge
+        : t.sidebarRandomBadge;
+
+      head.append(gName, badge);
+
+      const sel = document.createElement("select");
+      sel.className = "pairing-select";
+      sel.id = `pairing-select-${gIdx}`;
+      sel.setAttribute("aria-label", `${giver.displayName} ${t.sidebarGivesTo}`);
+
+      if (!isLiveEdit) {
+        const optRand = document.createElement("option");
+        optRand.value = "";
+        optRand.textContent = t.sidebarRandomOption;
+        sel.appendChild(optRand);
+      }
+
+      people.forEach((candidate, rIdx) => {
+        if (rIdx === gIdx) return; // Cannot gift to self
+        const opt = document.createElement("option");
+        opt.value = String(rIdx);
+        opt.textContent = `${t.sidebarGivesTo} ${candidate.displayName}`;
+        if (isPinned && assigned === rIdx) {
+          opt.selected = true;
+        }
+        sel.appendChild(opt);
+      });
+
+      sel.addEventListener("change", () => {
+        const val = sel.value === "" ? -1 : Number(sel.value);
+        if (isLiveEdit) {
+          const prevRecipient = state.lastDraw.livePermDraft[gIdx];
+          // Smart Auto-Swap: if another giver currently holds `val`, swap them cleanly if it avoids self-match
+          const otherIdx = state.lastDraw.livePermDraft.findIndex(
+            (r, idx) => idx !== gIdx && r === val
+          );
+          state.lastDraw.livePermDraft[gIdx] = val;
+          if (otherIdx !== -1 && prevRecipient !== otherIdx) {
+            state.lastDraw.livePermDraft[otherIdx] = prevRecipient;
+          }
+          renderPairingSidebar();
+        } else {
+          if (val === -1) {
+            delete state.pinnedPairs[gIdx];
+          } else {
+            // If another giver was pinned to `val`, clear or swap smoothly
+            const prev = state.pinnedPairs[gIdx];
+            const conflictGiver = Object.keys(state.pinnedPairs).find(
+              (k) => Number(k) !== gIdx && state.pinnedPairs[k] === val
+            );
+            state.pinnedPairs[gIdx] = val;
+            if (conflictGiver !== undefined) {
+              const cg = Number(conflictGiver);
+              if (prev !== undefined && prev !== cg) {
+                state.pinnedPairs[cg] = prev;
+              } else {
+                delete state.pinnedPairs[cg];
+              }
+            }
+          }
+          renderPairingSidebar();
+        }
+      });
+
+      row.append(head, sel);
+      listEl.appendChild(row);
+    });
+
+    if (hasConflict) {
+      showSidebarConflict(t.sidebarDuplicateErr);
+    }
+
+    if (isLiveEdit) {
+      const changed = state.lastDraw.livePermDraft.some(
+        (r, idx) => r !== state.lastDraw.perm[idx]
+      );
+      saveLiveBtn.classList.toggle("hidden", !changed && !hasConflict);
+      saveLiveBtn.disabled = hasConflict || !changed;
+    } else {
+      saveLiveBtn.classList.add("hidden");
+    }
+  }
+
+  async function encryptDrawAndBuildOutputs(drawMeta, members, perm) {
+    const baseUrl = getBaseUrl();
+    const groupMap = {};
+    const credentials = [];
+
+    for (let i = 0; i < members.length; i++) {
+      const giver = members[i];
+      const recipient = members[perm[i]];
+      const payload = {
+        eventTitle: drawMeta.eventTitle,
+        budget: drawMeta.budget,
+        exchangeDate: drawMeta.exchangeDate,
+        description: drawMeta.description,
+        giverName: giver.displayName,
+        recipientName: recipient.displayName,
+        recipientNote: recipient.note,
+      };
+      const encryptedCard = await encryptEnvelope(giver.username, giver.password, payload);
+      const uTag = await hashUsernameTag(giver.username);
+      groupMap[uTag] = encryptedCard;
+
+      credentials.push({
+        displayName: giver.displayName,
+        note: giver.note,
+        phone: giver.phone,
+        username: giver.username,
+        password: giver.password,
+        loginUrl: `${baseUrl}?u=${encodeURIComponent(giver.username)}#c=${encryptedCard}`,
+      });
+    }
+
+    saveLocalVaults(groupMap);
+
+    let groupUrl = null;
+    if (credentials.length <= 35) {
+      const encodedGroup = toBase64Url(encoder.encode(JSON.stringify(groupMap)));
+      if (encodedGroup.length < 14000) {
+        groupUrl = `${baseUrl}#g=${encodedGroup}`;
+      }
+    }
+
+    return { credentials, groupUrl };
   }
 
   function buildInviteText(cred) {
     const title = state.lastDraw?.eventTitle || "Secret Santa";
     if (state.lang === "ar") {
-      return `🎄 أهلاً يا ${cred.displayName}!\nتمت دعوتك إلى "${title}" (سكرت سنتا) 🎁\n\nافتح ظرفك السري من هنا لتعرف لمن ستشتري الهدية:\n${cred.loginUrl}\n\n👤 اسم المستخدم: ${cred.username}\n🔑 كلمة المرور: ${cred.password}\n\n🤫 لا تشارك الرابط أو بياناتك مع أحد ليبقى السر محفوظاً!`;
+      return `🎄 أهلاً يا ${cred.displayName}!\nتمت دعوتك إلى "${title}" (سكرت سنتا) 🎁\n\nادخل من هنا واخربش كارتك لتعرف هتجيـب هدية لمين:\n${cred.loginUrl}\n\n👤 اسم المستخدم: ${cred.username}\n🔑 كلمة المرور: ${cred.password}\n\n🤫 لا تشارك الرابط أو بياناتك مع أحد ليبقى السر محفوظاً!`;
     }
-    return `🎄 Hi ${cred.displayName}!\nYou're invited to "${title}" Secret Santa 🎁\n\nOpen your sealed envelope here to see who you're gifting:\n${cred.loginUrl}\n\n👤 Username: ${cred.username}\n🔑 Password: ${cred.password}\n\n🤫 Keep your personal link & password private!`;
+    return `🎄 Hi ${cred.displayName}!\nYou're invited to "${title}" Secret Santa 🎁\n\nSign in and scratch your card here to see who you're gifting:\n${cred.loginUrl}\n\n👤 Username: ${cred.username}\n🔑 Password: ${cred.password}\n\n🤫 Keep your personal link & password private!`;
   }
 
   function renderCredentialsTable() {
@@ -964,9 +1446,6 @@
       noteWrap.classList.add("hidden");
     }
 
-    document.getElementById("revealed-recipient-wishlist").textContent =
-      env.recipientWishlist || t.recipientNoWishlist;
-
     const metaStrip = document.getElementById("revealed-meta-strip");
     metaStrip.innerHTML = "";
     if (env.budget) {
@@ -1002,7 +1481,7 @@
   }
 
   // ============================================================
-  // 7. Snowfall Canvas
+  // 8. Snowfall Canvas
   // ============================================================
   let snowAnimId = 0;
 
@@ -1063,7 +1542,7 @@
   }
 
   // ============================================================
-  // 8. Event Wiring
+  // 9. Event Wiring
   // ============================================================
   function mergeParticipants(incoming, dupCount = 0, showBanner = true) {
     const seen = new Set(state.participants.map((p) => p.displayName.toLowerCase()));
@@ -1080,7 +1559,6 @@
         displayName: item.displayName,
         note: item.note || "",
         phone: item.phone || "",
-        wishlist: item.wishlist || "",
       });
       added++;
     }
@@ -1094,7 +1572,7 @@
       infoBanner.classList.remove("hidden");
     }
     renderParticipantsTable();
-    return { added, skipped };
+    renderPairingSidebar();
   }
 
   function showOrgError(msg) {
@@ -1133,10 +1611,9 @@
       setView("organizer");
     });
 
-    // Admin Sub-mode Switcher (Excel / Form / Paste)
+    // Admin Mode Switcher (ONLY Sheet & Form)
     document.getElementById("admin-mode-excel").addEventListener("click", () => setAdminMode("excel"));
     document.getElementById("admin-mode-form").addEventListener("click", () => setAdminMode("form"));
-    document.getElementById("admin-mode-paste").addEventListener("click", () => setAdminMode("paste"));
 
     // Language & Snow Toggles
     document.getElementById("toggle-lang-btn").addEventListener("click", () => {
@@ -1163,7 +1640,7 @@
       hideIcon.classList.toggle("hidden", showing);
     });
 
-    // Participant Login Submit -> Decrypt AES-256-GCM Envelope
+    // Participant Login -> Opens Scratch Card directly
     document.getElementById("participant-login-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const t = COPY[state.lang];
@@ -1208,9 +1685,6 @@
         }
 
         state.currentEnvelope = decrypted;
-        renderRevealContent();
-        document.getElementById("envelope-sealed").classList.remove("hidden");
-        document.getElementById("envelope-revealed").classList.add("hidden");
         document.getElementById("participant-password").value = "";
         setView("reveal");
       } finally {
@@ -1219,18 +1693,9 @@
       }
     });
 
-    // Wax Seal Open & Hide
-    const openEnvelope = () => {
-      playHolidayChime();
-      document.getElementById("envelope-sealed").classList.add("hidden");
-      document.getElementById("envelope-revealed").classList.remove("hidden");
-    };
-    document.getElementById("break-wax-seal-btn").addEventListener("click", openEnvelope);
-    document.getElementById("open-envelope-cta").addEventListener("click", openEnvelope);
-
-    document.getElementById("hide-revealed-name-btn").addEventListener("click", () => {
-      document.getElementById("envelope-revealed").classList.add("hidden");
-      document.getElementById("envelope-sealed").classList.remove("hidden");
+    // Re-cover scratch foil & Sign Out
+    document.getElementById("reset-scratch-btn").addEventListener("click", () => {
+      paintScratchFoil();
     });
 
     document.getElementById("participant-logout-btn").addEventListener("click", () => {
@@ -1238,9 +1703,7 @@
       setView("login");
     });
 
-    // ========================================================
-    // Registration Form Tab Submission
-    // ========================================================
+    // Registration Form Submission (No Wishlist)
     document.getElementById("participant-register-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const errBanner = document.getElementById("reg-error-banner");
@@ -1250,7 +1713,6 @@
       const displayName = document.getElementById("reg-name-input").value.trim().slice(0, 80);
       const note = document.getElementById("reg-dept-input").value.trim().slice(0, 120);
       const phone = document.getElementById("reg-phone-input").value.trim().slice(0, 30);
-      const wishlist = document.getElementById("reg-wishlist-input").value.trim().slice(0, 400);
 
       if (!displayName) return;
 
@@ -1263,57 +1725,34 @@
         return;
       }
 
-      const entry = { displayName, note, phone, wishlist };
-      state.lastSubmittedFormEntry = entry;
-      mergeParticipants([entry], 0, false);
+      mergeParticipants([{ displayName, note, phone }], 0, false);
 
-      // Clear form inputs
       document.getElementById("reg-name-input").value = "";
       document.getElementById("reg-dept-input").value = "";
       document.getElementById("reg-phone-input").value = "";
-      document.getElementById("reg-wishlist-input").value = "";
 
-      // Show festive confirmation card
       document.getElementById("reg-success-heading").textContent =
         state.lang === "ar"
           ? `تم تسجيلك بنجاح يا ${displayName}! 🎄`
           : `You're registered, ${displayName}! 🎄`;
       document.getElementById("reg-success-sub").textContent =
         state.lang === "ar"
-          ? "تمت إضافتك في قائمة السكرت سنتا داخل لوحة الأدمن. إذا كنت تسجّل من موبايلك الخاص أرسل بياناتك للأدمن بضغطة زر أدناه."
-          : "You've been added to the Admin draw list. If you're registering from your own phone, tap below to send your entry straight to the admin.";
+          ? "تمت إضافتك في قائمة السكرت سنتا داخل لوحة الأدمن."
+          : "You've been added to the Admin draw list.";
 
-      const csvLine = [displayName, note, phone, wishlist]
-        .map((v) => String(v || "").replace(/,/g, " "))
-        .join(", ");
+      const waMsg =
+        state.lang === "ar"
+          ? `🎄 تسجيل سكرت سنتا:\nالاسم: ${displayName}${note ? `\nالقسم: ${note}` : ""}${phone ? `\nواتساب: ${phone}` : ""}`
+          : `🎄 Secret Santa Sign-up:\nName: ${displayName}${note ? `\nDept: ${note}` : ""}${phone ? `\nWhatsApp: ${phone}` : ""}`;
 
-      const remoteBox = document.getElementById("remote-send-admin-box");
-      const waLink = document.getElementById("reg-whatsapp-admin-link");
-      remoteBox.classList.remove("hidden");
-      waLink.href = buildWhatsAppUrl(
+      document.getElementById("reg-whatsapp-admin-link").href = buildWhatsAppUrl(
         state.remoteFormAdminPhone || document.getElementById("admin-wa-phone-input").value.trim(),
-        csvLine
+        waMsg
       );
 
       document.getElementById("registration-form-card").classList.add("hidden");
       document.getElementById("registration-success-card").classList.remove("hidden");
       playHolidayChime();
-    });
-
-    document.getElementById("reg-copy-entry-btn").addEventListener("click", async () => {
-      const entry = state.lastSubmittedFormEntry;
-      if (!entry) return;
-      const csvLine = [entry.displayName, entry.note, entry.phone, entry.wishlist]
-        .map((v) => String(v || "").replace(/,/g, " "))
-        .join(", ");
-      const btn = document.getElementById("reg-copy-entry-btn");
-      try {
-        await navigator.clipboard.writeText(csvLine);
-        btn.textContent = COPY[state.lang].copiedLabel;
-        setTimeout(() => {
-          btn.textContent = COPY[state.lang].regCopyEntryBtn;
-        }, 2000);
-      } catch {}
     });
 
     document.getElementById("reg-add-another-btn").addEventListener("click", () => {
@@ -1326,9 +1765,7 @@
       setView("organizer");
     });
 
-    // ========================================================
     // Admin Tab: Form Sharing + Inline Quick Form
-    // ========================================================
     document.getElementById("copy-form-link-btn").addEventListener("click", async () => {
       const adminPhone = document.getElementById("admin-wa-phone-input").value.trim();
       const eventTitle = document.getElementById("event-title-input").value.trim();
@@ -1358,7 +1795,6 @@
       const nameEl = document.getElementById("inline-form-name");
       const deptEl = document.getElementById("inline-form-dept");
       const phoneEl = document.getElementById("inline-form-phone");
-      const wishEl = document.getElementById("inline-form-wishlist");
 
       const displayName = nameEl.value.trim();
       if (!displayName) {
@@ -1371,14 +1807,12 @@
           displayName: displayName.slice(0, 80),
           note: deptEl.value.trim().slice(0, 120),
           phone: phoneEl.value.trim().slice(0, 30),
-          wishlist: wishEl.value.trim().slice(0, 400),
         },
       ]);
 
       nameEl.value = "";
       deptEl.value = "";
       phoneEl.value = "";
-      wishEl.value = "";
       nameEl.focus();
     };
 
@@ -1390,9 +1824,7 @@
       }
     });
 
-    // ========================================================
-    // Admin Tab: Excel / CSV / Google Sheets Upload
-    // ========================================================
+    // Admin Tab: Excel / CSV Sheet Upload
     const dropzone = document.getElementById("sheet-dropzone");
     const fileInput = document.getElementById("sheet-file-input");
 
@@ -1435,28 +1867,28 @@
       e.target.value = "";
     });
 
-    // Sample Excel Download
+    // Sample Excel Download (No Wishlist)
     document.getElementById("download-sample-sheet-btn").addEventListener("click", () => {
       const data =
         state.lang === "ar"
           ? [
-              ["الاسم", "القسم", "واتساب", "تلميحات الهدية"],
-              ["محمد مندي", "الهندسة", "01012345678", "قهوة مختصة أو مج حراري"],
-              ["سارة أحمد", "التصميم", "01123456789", "كتب أو شموع معطرة"],
-              ["أحمد طارق", "التسويق", "01234567890", "سماعة أو نوت بوك جلد"],
-              ["مريم خالد", "الموارد البشرية", "01512345678", "شوكولاتة دارك أو نباتات مكتبية"],
-              ["كريم محمود", "تطوير الأعمال", "01098765432", "شال شتوي أنيق"],
+              ["الاسم", "القسم", "واتساب"],
+              ["محمد مندي", "الهندسة", "01012345678"],
+              ["سارة أحمد", "التصميم", "01123456789"],
+              ["أحمد طارق", "التسويق", "01234567890"],
+              ["مريم خالد", "الموارد البشرية", "01512345678"],
+              ["كريم محمود", "تطوير الأعمال", "01098765432"],
             ]
           : [
-              ["Name", "Department", "WhatsApp", "Wishlist"],
-              ["Mohamed Mondy", "Engineering", "01012345678", "Specialty coffee or insulated mug"],
-              ["Sara Ahmed", "Design", "01123456789", "Art books or scented candles"],
-              ["Ahmed Tarek", "Marketing", "01234567890", "Leather notebook or desk gadget"],
-              ["Mariam Khaled", "People Ops", "01512345678", "Dark chocolate or mini succulent"],
-              ["Karim Mahmoud", "Growth", "01098765432", "Cozy scarf or board game"],
+              ["Name", "Department", "WhatsApp"],
+              ["Mohamed Mondy", "Engineering", "01012345678"],
+              ["Sara Ahmed", "Design", "01123456789"],
+              ["Ahmed Tarek", "Marketing", "01234567890"],
+              ["Mariam Khaled", "People Ops", "01512345678"],
+              ["Karim Mahmoud", "Growth", "01098765432"],
             ];
       const ws = window.XLSX.utils.aoa_to_sheet(data);
-      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 36 }];
+      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }];
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, "Secret Santa");
       window.XLSX.writeFile(
@@ -1465,103 +1897,101 @@
       );
     });
 
-    // Export Current Registered Participants as Excel
+    // Export Registered Participants as Excel (No Wishlist)
     document.getElementById("export-participants-excel-btn").addEventListener("click", () => {
       if (!state.participants.length) return;
       const header =
-        state.lang === "ar"
-          ? ["الاسم", "القسم", "واتساب", "تلميحات الهدية"]
-          : ["Name", "Department", "WhatsApp", "Wishlist"];
+        state.lang === "ar" ? ["الاسم", "القسم", "واتساب"] : ["Name", "Department", "WhatsApp"];
       const aoa = [
         header,
-        ...state.participants.map((p) => [p.displayName, p.note, p.phone, p.wishlist]),
+        ...state.participants.map((p) => [p.displayName, p.note, p.phone]),
       ];
       const ws = window.XLSX.utils.aoa_to_sheet(aoa);
-      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }, { wch: 36 }];
+      ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 16 }];
       const wb = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(wb, ws, "Participants");
       window.XLSX.writeFile(wb, "secret-santa-participants.xlsx");
     });
 
-    // Google Sheets Public CSV Import
-    document.getElementById("import-google-sheet-btn").addEventListener("click", async () => {
-      showOrgError(null);
-      const urlInput = document.getElementById("google-sheet-url-input");
-      const raw = urlInput.value.trim();
-      if (!raw) return;
-
-      let parsed;
-      try {
-        parsed = new URL(raw);
-      } catch {
-        showOrgError(state.lang === "ar" ? "الرابط غير صالح." : "Invalid URL.");
-        return;
-      }
-
-      if (parsed.hostname !== "docs.google.com") {
-        showOrgError(
-          state.lang === "ar"
-            ? "يرجى إدخال رابط Google Sheets صالح (docs.google.com)."
-            : "Only docs.google.com links are supported."
-        );
-        return;
-      }
-
-      const match = parsed.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (!match) {
-        showOrgError(state.lang === "ar" ? "لم يتم العثور على معرّف الشيت في الرابط." : "Invalid Google Sheet URL.");
-        return;
-      }
-
-      const gid = parsed.searchParams.get("gid") || (parsed.hash.match(/gid=(\d+)/)?.[1] ?? "");
-      const csvUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/gviz/tq?tqx=out:csv${gid ? `&gid=${encodeURIComponent(gid)}` : ""}`;
-
-      const btn = document.getElementById("import-google-sheet-btn");
-      btn.disabled = true;
-      btn.textContent = COPY[state.lang].importingGoogle;
-      try {
-        const res = await fetch(csvUrl);
-        if (!res.ok) throw new Error("fetch failed");
-        const csvText = await res.text();
-        if (csvText.trim().startsWith("<!DOCTYPE html") || csvText.includes("accounts.google.com")) {
-          throw new Error("private");
-        }
-        const parsedRes = parseCsvText(csvText);
-        if (!parsedRes.participants.length) throw new Error("empty");
-        mergeParticipants(parsedRes.participants, parsedRes.duplicatesRemoved);
-        urlInput.value = "";
-      } catch {
-        showOrgError(
-          state.lang === "ar"
-            ? "تعذّر استيراد الشيت. تأكد أن صلاحية المشاركة 'أي شخص لديه الرابط'، أو حمّله كملف Excel/CSV وارفعه مباشرة."
-            : "Could not import that Google Sheet. Make sure link sharing is public, or download as Excel/CSV and upload it."
-        );
-      } finally {
-        btn.disabled = false;
-        btn.textContent = COPY[state.lang].importGoogleBtn;
-      }
-    });
-
-    // Manual Paste
-    document.getElementById("add-manual-names-btn").addEventListener("click", () => {
-      showOrgError(null);
-      const ta = document.getElementById("manual-names-textarea");
-      const res = parseCsvText(ta.value);
-      if (res.participants.length) {
-        mergeParticipants(res.participants, res.duplicatesRemoved);
-        ta.value = "";
-      }
-    });
-
     document.getElementById("clear-list-btn").addEventListener("click", () => {
       state.participants = [];
+      state.pinnedPairs = {};
       renderParticipantsTable();
+      renderPairingSidebar();
     });
 
-    // Run Secret Draw & Encrypt Every Participant's Vault
+    // Sidebar: Preview Random Shuffle
+    document.getElementById("sidebar-shuffle-btn").addEventListener("click", () => {
+      const preventMutual = document.getElementById("prevent-mutual-checkbox").checked;
+      if (state.lastDraw) {
+        const perm = solveConstrainedMatching(state.lastDraw.members.length, {}, preventMutual);
+        state.lastDraw.livePermDraft = perm;
+        renderPairingSidebar();
+      } else if (state.participants.length >= 3) {
+        try {
+          const perm = solveConstrainedMatching(state.participants.length, {}, preventMutual);
+          const nextPinned = {};
+          perm.forEach((r, g) => {
+            nextPinned[g] = r;
+          });
+          state.pinnedPairs = nextPinned;
+          renderPairingSidebar();
+        } catch (err) {
+          showSidebarConflict(err.message);
+        }
+      }
+    });
+
+    // Sidebar: Reset All Pins to Auto Random
+    document.getElementById("sidebar-reset-btn").addEventListener("click", () => {
+      state.pinnedPairs = {};
+      renderPairingSidebar();
+    });
+
+    // Sidebar: Save Live Post-Draw Pairing Edits & Re-encrypt Links
+    document.getElementById("sidebar-save-live-btn").addEventListener("click", async () => {
+      if (!state.lastDraw) return;
+      const btn = document.getElementById("sidebar-save-live-btn");
+      btn.disabled = true;
+      try {
+        const newPerm = state.lastDraw.livePermDraft.slice();
+        // Verify valid bijection with no self-match
+        const seen = new Set();
+        for (let i = 0; i < newPerm.length; i++) {
+          if (newPerm[i] === i || seen.has(newPerm[i])) {
+            showSidebarConflict(COPY[state.lang].sidebarDuplicateErr);
+            return;
+          }
+          seen.add(newPerm[i]);
+        }
+
+        const { credentials, groupUrl } = await encryptDrawAndBuildOutputs(
+          state.lastDraw,
+          state.lastDraw.members,
+          newPerm
+        );
+        state.lastDraw.perm = newPerm;
+        state.lastDraw.livePermDraft = newPerm.slice();
+        state.lastDraw.credentials = credentials;
+        state.lastDraw.groupUrl = groupUrl;
+
+        renderCredentialsTable();
+        renderPairingSidebar();
+
+        const toast = document.getElementById("draw-updated-toast");
+        toast.classList.remove("hidden");
+        setTimeout(() => toast.classList.add("hidden"), 4500);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Run Secret Draw & Encrypt Every Scratch Card
     document.getElementById("organizer-create-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       showOrgError(null);
+      showSidebarConflict(null);
+
       if (state.participants.length < 3) {
         showOrgError(COPY[state.lang].minParticipantsHint);
         return;
@@ -1581,57 +2011,39 @@
         const description = document.getElementById("event-desc-input").value.trim();
         const preventMutual = document.getElementById("prevent-mutual-checkbox").checked;
 
+        const perm = solveConstrainedMatching(
+          state.participants.length,
+          state.pinnedPairs,
+          preventMutual
+        );
+
         const usedUsernames = new Set();
-        const enriched = state.participants.map((p) => ({
+        const members = state.participants.map((p) => ({
           ...p,
           username: makeUsername(p.displayName, usedUsernames),
           password: makeFestivePassword(),
         }));
 
-        const pairs = createSecretSantaMatching(enriched, preventMutual);
+        const drawMeta = { eventTitle, budget, exchangeDate, description };
+        const { credentials, groupUrl } = await encryptDrawAndBuildOutputs(
+          drawMeta,
+          members,
+          perm
+        );
 
-        const baseUrl = getBaseUrl();
-        const groupMap = {};
-        const credentials = [];
+        state.lastDraw = {
+          ...drawMeta,
+          members,
+          perm,
+          livePermDraft: perm.slice(),
+          credentials,
+          groupUrl,
+        };
 
-        for (const { giver, recipient } of pairs) {
-          const payload = {
-            eventTitle,
-            budget,
-            exchangeDate,
-            description,
-            giverName: giver.displayName,
-            recipientName: recipient.displayName,
-            recipientNote: recipient.note,
-            recipientWishlist: recipient.wishlist,
-          };
-          const encryptedCard = await encryptEnvelope(giver.username, giver.password, payload);
-          const uTag = await hashUsernameTag(giver.username);
-          groupMap[uTag] = encryptedCard;
-
-          credentials.push({
-            displayName: giver.displayName,
-            note: giver.note,
-            phone: giver.phone,
-            username: giver.username,
-            password: giver.password,
-            loginUrl: `${baseUrl}?u=${encodeURIComponent(giver.username)}#c=${encryptedCard}`,
-          });
-        }
-
-        saveLocalVaults(groupMap);
-
-        let groupUrl = null;
-        if (credentials.length <= 35) {
-          const encodedGroup = toBase64Url(encoder.encode(JSON.stringify(groupMap)));
-          if (encodedGroup.length < 14000) {
-            groupUrl = `${baseUrl}#g=${encodedGroup}`;
-          }
-        }
-
-        state.lastDraw = { eventTitle, credentials, groupUrl };
         renderCredentialsTable();
+        renderPairingSidebar();
 
+        document.getElementById("draw-updated-toast").classList.add("hidden");
         document.getElementById("organizer-create-form").classList.add("hidden");
         document.getElementById("organizer-results-panel").classList.remove("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1661,8 +2073,8 @@
       if (!state.lastDraw) return;
       const header =
         state.lang === "ar"
-          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
-          : ["Name", "Department", "WhatsApp", "Username", "Password", "Encrypted Login Link"];
+          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الكارت"]
+          : ["Name", "Department", "WhatsApp", "Username", "Password", "Scratch Card Link"];
       const aoa = [
         header,
         ...state.lastDraw.credentials.map((c) => [
@@ -1686,8 +2098,8 @@
       if (!state.lastDraw) return;
       const header =
         state.lang === "ar"
-          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الدخول المشفّر"]
-          : ["Name", "Note", "WhatsApp", "Username", "Password", "Encrypted Login Link"];
+          ? ["الاسم", "القسم", "واتساب", "اسم المستخدم", "كلمة المرور", "رابط الكارت"]
+          : ["Name", "Department", "WhatsApp", "Username", "Password", "Scratch Card Link"];
       const esc = (v) => `"${String(v || "").replace(/"/g, '""')}"`;
       const lines = [
         header.map(esc).join(","),
@@ -1708,9 +2120,11 @@
     document.getElementById("start-another-draw-btn").addEventListener("click", () => {
       state.lastDraw = null;
       state.participants = [];
+      state.pinnedPairs = {};
       document.getElementById("event-title-input").value = "";
       document.getElementById("sheet-info-banner").classList.add("hidden");
       renderParticipantsTable();
+      renderPairingSidebar();
       document.getElementById("organizer-results-panel").classList.add("hidden");
       document.getElementById("organizer-create-form").classList.remove("hidden");
     });
@@ -1718,6 +2132,7 @@
 
   // Bootstrap
   parseUrlParams();
+  initScratchCanvasEvents();
   initEvents();
   applyLanguage();
   setAdminMode("excel");

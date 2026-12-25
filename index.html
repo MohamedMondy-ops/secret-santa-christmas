@@ -6,7 +6,7 @@
   <title>Secret Santa | سكرت سنتا - قرعة هدايا الكريسمس السرية</title>
   <meta
     name="description"
-    content="تطبيق سكرت سنتا لقرعة هدايا الكريسمس السرية عبر شيت Excel أو فورم تسجيل المشاركين بحساب وكلمة مرور خاصة لكل شخص وتشفير AES-256-GCM."
+    content="تطبيق سكرت سنتا لقرعة هدايا الكريسمس السرية عبر شيت Excel أو فورم التسجيل، بكارت خربشة لكل مشارك ولوحة أدمن لتخصيص وتعديل التوزيع."
   />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <link rel="stylesheet" href="./styles.css" />
@@ -83,9 +83,9 @@
            ==================================================== -->
       <section id="view-login" class="hero-grid">
         <div class="hero-editorial">
-          <h1 class="hero-heading" data-i18n="heroTitle">أجواء الكريسمس تبدأ بهدية غير متوقعة</h1>
+          <h1 class="hero-heading" data-i18n="heroTitle">اخربش كارت الكريسمس واعرف هديتك لمين!</h1>
           <p class="hero-lead" data-i18n="heroSubtitle">
-            سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها الأدمن لتفتح ظرفك المختوم وتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ ومشفّر بالكامل، ولا أحد يعرف من يحضر له هديته.
+            سجّل دخولك باسم المستخدم وكلمة المرور التي وصلك بها الأدمن واخربش كارت السكرت سنتا لتعرف من ستسعده بهديتك هذا العام — سرّك محفوظ تماماً ولا أحد يعرف من يحضر له هديته.
           </p>
 
           <div class="hero-artwork-frame">
@@ -96,9 +96,9 @@
             <div class="hero-artwork-caption">
               <svg width="24" height="24" class="hero-artwork-caption-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
               <div>
-                <p class="hero-artwork-caption-title" data-i18n="privacyGuaranteeTitle">تشفير AES-256 وخصوصية ١٠٠٪</p>
+                <p class="hero-artwork-caption-title" data-i18n="privacyGuaranteeTitle">خصوصية تامة ١٠٠٪</p>
                 <p class="hero-artwork-caption-body" data-i18n="privacyGuaranteeBody">
-                  ظرف كل شخص مشفّر بكلمة مروره الخاصة. حتى الأدمن نفسه لا يرى من اختار من!
+                  كارت كل شخص مشفّر بكلمة مروره الخاصة — ولا أحد يعرف من سيشتري له هديته!
                 </p>
               </div>
             </div>
@@ -112,15 +112,15 @@
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
             </div>
             <div>
-              <h2 class="parchment-title" data-i18n="loginCardTitle">افتح ظرف السكرت سنتا</h2>
-              <p class="parchment-subtitle" data-i18n="loginCardSubtitle">أدخل بيانات حسابك الشخصي لمعرفة صاحب هديتك</p>
+              <h2 class="parchment-title" data-i18n="loginCardTitle">دخول كارت السكرت سنتا</h2>
+              <p class="parchment-subtitle" data-i18n="loginCardSubtitle">أدخل اسم المستخدم وكلمة المرور لتخربش كارتك</p>
             </div>
           </div>
 
           <form id="participant-login-form" class="form-stack">
             <div id="invite-loaded-banner" class="alert-banner alert-gold-light hidden" role="status">
               <svg width="18" height="18" style="flex-shrink:0;margin-top:2px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>
-              <span id="invite-loaded-text" data-i18n="inviteLoadedMsg">تم تحميل ظرفك المختوم! أدخل اسم المستخدم وكلمة المرور لفتحه.</span>
+              <span id="invite-loaded-text" data-i18n="inviteLoadedMsg">كارتك جاهز! أدخل اسم المستخدم وكلمة المرور لتبدأ الخربشة.</span>
             </div>
 
             <div id="login-error-banner" class="alert-banner alert-error hidden" role="alert">
@@ -169,7 +169,7 @@
 
             <button type="submit" id="participant-login-submit" class="btn btn-crimson btn-full">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-              <span id="login-submit-label" data-i18n="loginButton">تسجيل الدخول وفتح الظرف</span>
+              <span id="login-submit-label" data-i18n="loginButton">دخول إلى كارت الخربشة</span>
             </button>
           </form>
 
@@ -181,7 +181,7 @@
               </button>
               <span style="opacity:0.4;">•</span>
               <button type="button" id="go-to-organizer-btn" class="link-btn">
-                <span data-i18n="organizerLink">لوحة الأدمن (رفع Excel)</span>
+                <span data-i18n="organizerLink">لوحة الأدمن (رفع الشيت)</span>
               </button>
             </div>
           </div>
@@ -189,13 +189,13 @@
       </section>
 
       <!-- ====================================================
-           VIEW 2: SEALED ENVELOPE & REVEALED KEEPSAKE CARD
+           VIEW 2: SIMPLE CHRISTMAS SCRATCH CARD FOR PARTICIPANT
            ==================================================== -->
-      <section id="view-reveal" class="reveal-layout hidden">
+      <section id="view-reveal" class="scratch-stage hidden">
         <div class="reveal-topbar">
-          <div>
+          <div style="text-align:start;">
             <p id="reveal-event-title" style="margin:0 0 4px;font-size:0.88rem;color:var(--gold-300);font-weight:700;"></p>
-            <h1 class="section-title" style="font-size:clamp(1.6rem,3vw,2.2rem);">
+            <h1 class="section-title" style="font-size:clamp(1.5rem,3vw,2rem);">
               <span data-i18n="welcomeGreeting">أهلاً بك يا</span>
               <span id="reveal-giver-name"></span>
             </h1>
@@ -203,72 +203,49 @@
 
           <button type="button" id="participant-logout-btn" class="btn btn-pine btn-sm">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
-            <span data-i18n="logoutBtn">تسجيل الخروج</span>
+            <span data-i18n="logoutBtn">خروج</span>
           </button>
         </div>
 
-        <!-- Sealed State -->
-        <div id="envelope-sealed" class="sealed-envelope-card">
-          <svg class="envelope-flap-lines" viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M 0 0 L 400 135 L 800 0" fill="none" stroke="#f0d494" stroke-width="2" />
-          </svg>
-          <p style="margin:0;font-size:0.9rem;font-weight:700;color:var(--gold-300);letter-spacing:0.04em;" data-i18n="envelopeSealedLabel">
-            بطاقة سكرت سنتا سرّية ومختومة
-          </p>
+        <!-- Christmas Gold-Foil Scratch Card -->
+        <div class="scratch-card-outer">
+          <div id="scratch-card-inner" class="scratch-card-inner">
+            <!-- Revealed Layer Underneath -->
+            <div class="scratch-reveal-content">
+              <div class="gift-vignette-wrap" style="width:136px;height:136px;margin-bottom:12px;">
+                <img src="./images/gift-emblem.jpg" alt="Festive holiday gift box" />
+              </div>
+              <p class="recipient-kicker" data-i18n="buyingGiftFor">أنت السكرت سنتا لـ</p>
+              <h2 id="revealed-recipient-name" class="recipient-name"></h2>
 
-          <button type="button" id="break-wax-seal-btn" class="wax-seal-btn" aria-label="Open sealed Secret Santa envelope">
-            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
-          </button>
+              <div id="revealed-recipient-note-wrap" class="hidden">
+                <div class="recipient-note-tag">
+                  <span id="revealed-recipient-note"></span>
+                </div>
+              </div>
 
-          <h2 style="margin:0 0 10px;font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);color:#fff8ec;" data-i18n="openEnvelopeBtn">
-            اكسر الختم واكشف الاسم
-          </h2>
-          <p style="margin:0 auto 24px;max-width:46ch;color:rgba(255,248,236,0.82);font-size:0.96rem;line-height:1.6;" data-i18n="envelopeTapHint">
-            اضغط على الختم الذهبي لكشف اسم الشخص الذي ستشتري له الهدية
-          </p>
-
-          <button type="button" id="open-envelope-cta" class="btn btn-gold">
-            <span data-i18n="openEnvelopeBtn">اكسر الختم واكشف الاسم</span>
-          </button>
-        </div>
-
-        <!-- Revealed Keepsake Parchment Card -->
-        <div id="envelope-revealed" class="parchment-card revealed-letter hidden">
-          <div class="parchment-ribbon" aria-hidden="true"></div>
-
-          <div class="gift-vignette-wrap">
-            <img src="./images/gift-emblem.jpg" alt="Festive holiday gift box with crimson ribbon and holly leaves" />
-          </div>
-
-          <p class="recipient-kicker" data-i18n="buyingGiftFor">أنت السكرت سنتا السري لـ</p>
-          <h2 id="revealed-recipient-name" class="recipient-name"></h2>
-
-          <div id="revealed-recipient-note-wrap" class="hidden">
-            <div class="recipient-note-tag">
-              <span id="revealed-recipient-note"></span>
+              <div id="revealed-meta-strip" class="event-meta-strip hidden"></div>
+              <p id="revealed-event-desc" class="hidden" style="margin:14px auto 0;max-width:44ch;font-size:0.88rem;color:var(--ink-dark-muted);line-height:1.55;"></p>
             </div>
+
+            <!-- Interactive Scratch Foil Canvas -->
+            <canvas id="scratch-canvas" class="scratch-canvas" aria-label="Scratch to reveal your Secret Santa match"></canvas>
           </div>
+        </div>
 
-          <div class="divider-ornament" aria-hidden="true">✦</div>
-
-          <div class="recipient-wishlist-box">
-            <p class="recipient-wishlist-title" data-i18n="recipientWishlistTitle">♥ تلميحات هديته المفضلة</p>
-            <p id="revealed-recipient-wishlist" class="recipient-wishlist-text"></p>
-          </div>
-
-          <div id="revealed-meta-strip" class="event-meta-strip hidden"></div>
-          <p id="revealed-event-desc" class="hidden" style="margin:16px auto 0;max-width:54ch;font-size:0.9rem;color:var(--ink-dark-muted);line-height:1.6;"></p>
-
-          <div style="margin-top:24px;">
-            <button type="button" id="hide-revealed-name-btn" class="btn btn-outline-dark btn-sm">
-              <span data-i18n="hideNameBtn">إخفاء الاسم مؤقتاً</span>
+        <div class="scratch-hint-bar">
+          <span id="scratch-status-text" data-i18n="scratchInstruction">اخربش الكارت الذهبي بإصبعك أو بالماوس لتعرف مين معاك!</span>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="scratch-percent-label" class="scratch-progress-pill">0%</span>
+            <button type="button" id="reset-scratch-btn" class="btn btn-pine btn-sm hidden">
+              <span data-i18n="recoverScratchBtn">إعادة تغطية الكارت</span>
             </button>
           </div>
         </div>
       </section>
 
       <!-- ====================================================
-           VIEW 3: CHRISTMAS REGISTRATION FORM
+           VIEW 3: CHRISTMAS REGISTRATION FORM (NO WISHLIST)
            ==================================================== -->
       <section id="view-form" class="form-stage hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
@@ -276,7 +253,7 @@
             <p id="form-custom-event-label" class="hidden" style="margin:0 0 4px;font-size:0.9rem;font-weight:700;color:var(--gold-300);"></p>
             <h1 class="section-title" data-i18n="regFormTitle">فورم التسجيل في السكرت سنتا</h1>
             <p class="section-sub" style="margin-top:6px;" data-i18n="regFormSubtitle">
-              سجّل اسمك وتلميحات هديتك المفضلة لتدخل قرعة هدايا الكريسمس السرية.
+              سجّل اسمك لتدخل قرعة هدايا الكريسمس السرية.
             </p>
           </div>
           <div class="form-count-chip">
@@ -294,7 +271,7 @@
             </div>
             <div>
               <h2 class="parchment-title" data-i18n="regCardTitle">بطاقة اشتراك سكرت سنتا</h2>
-              <p class="parchment-subtitle" data-i18n="regCardSubtitle">أدخل بياناتك ليتم إضافتك في السحب العشوائي</p>
+              <p class="parchment-subtitle" data-i18n="regCardSubtitle">أدخل بياناتك ليتم إضافتك في السحب</p>
             </div>
           </div>
 
@@ -303,20 +280,20 @@
               <span id="reg-error-text"></span>
             </div>
 
-            <div class="form-grid-2">
-              <div class="field-group">
-                <label for="reg-name-input" class="field-label" data-i18n="regNameLabel">الاسم بالكامل *</label>
-                <input
-                  id="reg-name-input"
-                  type="text"
-                  required
-                  maxlength="80"
-                  class="field-input"
-                  placeholder="مثال: سارة أحمد"
-                  data-i18n-placeholder="regNamePlaceholder"
-                />
-              </div>
+            <div class="field-group">
+              <label for="reg-name-input" class="field-label" data-i18n="regNameLabel">الاسم بالكامل *</label>
+              <input
+                id="reg-name-input"
+                type="text"
+                required
+                maxlength="80"
+                class="field-input"
+                placeholder="مثال: سارة أحمد"
+                data-i18n-placeholder="regNamePlaceholder"
+              />
+            </div>
 
+            <div class="form-grid-2">
               <div class="field-group">
                 <label for="reg-dept-input" class="field-label" data-i18n="regDeptLabel">القسم / الفريق (اختياري)</label>
                 <input
@@ -328,31 +305,19 @@
                   data-i18n-placeholder="regDeptPlaceholder"
                 />
               </div>
-            </div>
 
-            <div class="field-group">
-              <label for="reg-phone-input" class="field-label" data-i18n="regPhoneLabel">رقم الواتساب / الموبايل (اختياري - لاستلام بيانات دخولك)</label>
-              <input
-                id="reg-phone-input"
-                type="tel"
-                dir="auto"
-                maxlength="30"
-                class="field-input"
-                placeholder="مثال: 01012345678"
-                data-i18n-placeholder="regPhonePlaceholder"
-              />
-            </div>
-
-            <div class="field-group">
-              <label for="reg-wishlist-input" class="field-label" data-i18n="regWishlistLabel">تلميحات هديتك المفضلة (اختياري)</label>
-              <textarea
-                id="reg-wishlist-input"
-                rows="3"
-                maxlength="400"
-                class="field-textarea"
-                placeholder="مثال: أحب القهوة المختصة، الشموع المعطرة، أو كتب تطوير الذات..."
-                data-i18n-placeholder="regWishlistPlaceholder"
-              ></textarea>
+              <div class="field-group">
+                <label for="reg-phone-input" class="field-label" data-i18n="regPhoneLabel">رقم الواتساب (اختياري)</label>
+                <input
+                  id="reg-phone-input"
+                  type="tel"
+                  dir="auto"
+                  maxlength="30"
+                  class="field-input"
+                  placeholder="مثال: 01012345678"
+                  data-i18n-placeholder="regPhonePlaceholder"
+                />
+              </div>
             </div>
 
             <button type="submit" id="reg-submit-btn" class="btn btn-crimson btn-full">
@@ -370,13 +335,10 @@
           <h2 id="reg-success-heading" class="parchment-title"></h2>
           <p id="reg-success-sub" class="parchment-subtitle" style="max-width:48ch;margin:10px auto 22px;line-height:1.6;"></p>
 
-          <div id="remote-send-admin-box" class="hidden" style="margin:0 auto 20px;max-width:480px;display:flex;flex-direction:column;gap:10px;">
+          <div id="remote-send-admin-box" style="margin:0 auto 20px;max-width:480px;display:flex;flex-direction:column;gap:10px;">
             <a id="reg-whatsapp-admin-link" href="#" target="_blank" rel="noreferrer" class="btn btn-gold btn-full">
               <span data-i18n="regSendToAdminWaBtn">إرسال بيانات تسجيلي للأدمن على واتساب</span>
             </a>
-            <button type="button" id="reg-copy-entry-btn" class="btn btn-outline-dark btn-sm btn-full">
-              <span data-i18n="regCopyEntryBtn">نسخ سطر التسجيل لإرساله للأدمن</span>
-            </button>
           </div>
 
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
@@ -391,290 +353,288 @@
       </section>
 
       <!-- ====================================================
-           VIEW 4: DEDICATED ADMIN TAB (EXCEL + FORM + PASTE)
+           VIEW 4: ADMIN PANEL (EXCEL + FORM ONLY + PAIRING SIDEBAR)
            ==================================================== -->
       <section id="view-organizer" class="dark-surface hidden" style="display:flex;flex-direction:column;gap:22px;">
         <div class="section-header" style="margin-bottom:4px;">
           <div>
-            <h1 class="section-title" data-i18n="orgTitle">لوحة الأدمن — إدارة المشاركين والقرعة</h1>
+            <h1 class="section-title" data-i18n="orgTitle">لوحة الأدمن — إدارة المشاركين والتوزيع</h1>
             <p class="section-sub" data-i18n="orgSubtitle">
-              اختر الطريقة الأسهل لك: ارفع شيت Excel / CSV، أو استقبل المشاركين من فورم التسجيل، ثم أجرِ القرعة السرية وولّد لكل شخص حسابه — دون أن يظهر لك من اختار من.
+              ارفع شيت Excel / CSV أو سجّل المشاركين عبر الفورم، ويمكنك من اللوحة الجانبية اختيار أو تعديل مين مع مين في أي وقت قبل أو بعد إجراء السحب.
             </p>
           </div>
           <div class="storage-pill">
             <span class="storage-dot"></span>
-            <span data-i18n="storagePages">لوحة الأدمن • تشفير AES-256-GCM</span>
+            <span data-i18n="storagePages">لوحة الأدمن • تحكم كامل</span>
           </div>
         </div>
 
-        <!-- Admin Setup Form -->
-        <form id="organizer-create-form" style="display:flex;flex-direction:column;gap:22px;">
-          <div id="organizer-error-banner" class="alert-banner alert-error hidden" role="alert">
-            <span id="organizer-error-text"></span>
-          </div>
+        <div class="admin-workspace-grid">
+          <!-- LEFT / MAIN COLUMN: Sheet/Form Input & Draw Results -->
+          <div style="display:flex;flex-direction:column;gap:22px;">
+            <form id="organizer-create-form" style="display:flex;flex-direction:column;gap:22px;">
+              <div id="organizer-error-banner" class="alert-banner alert-error hidden" role="alert">
+                <span id="organizer-error-text"></span>
+              </div>
 
-          <!-- Panel 1: Choose Source (Excel Upload OR Form OR Manual Paste) -->
-          <div class="evergreen-panel">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-              <h2 style="margin:0;font-family:var(--font-display);font-size:1.45rem;" data-i18n="uploadSectionTitle">
-                1. إضافة المشاركين (Excel أو فورم التسجيل)
-              </h2>
-              <button type="button" id="download-sample-sheet-btn" class="btn btn-pine btn-sm">
-                <span data-i18n="downloadSampleBtn">تحميل شيت Excel تجريبي</span>
-              </button>
-            </div>
-
-            <!-- Admin Input Mode Tabs -->
-            <div class="tabs-bar" role="tablist">
-              <button type="button" id="admin-mode-excel" class="tab-btn active" role="tab" aria-selected="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
-                <span data-i18n="modeExcelTab">رفع شيت Excel / CSV</span>
-              </button>
-              <button type="button" id="admin-mode-form" class="tab-btn" role="tab" aria-selected="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
-                <span data-i18n="modeFormTab">فورم التسجيل</span>
-              </button>
-              <button type="button" id="admin-mode-paste" class="tab-btn" role="tab" aria-selected="false">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-                <span data-i18n="modePasteTab">لصق سريع</span>
-              </button>
-            </div>
-
-            <!-- SUB-PANEL A: EXCEL / CSV / GOOGLE SHEETS -->
-            <div id="admin-panel-excel">
-              <div id="sheet-dropzone" class="dropzone" tabindex="0" role="button">
-                <input id="sheet-file-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" />
-                <div class="dropzone-icon">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <!-- Panel 1: ONLY Excel Sheet OR Registration Form -->
+              <div class="evergreen-panel">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                  <h2 style="margin:0;font-family:var(--font-display);font-size:1.45rem;" data-i18n="uploadSectionTitle">
+                    1. إضافة المشاركين (الشيت أو الفورم)
+                  </h2>
+                  <button type="button" id="download-sample-sheet-btn" class="btn btn-pine btn-sm">
+                    <span data-i18n="downloadSampleBtn">تحميل شيت Excel تجريبي</span>
+                  </button>
                 </div>
-                <p class="dropzone-title" data-i18n="dropzoneTitle">اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار</p>
-                <p class="dropzone-sub" data-i18n="dropzoneSub">يدعم .xlsx و .xls و .csv (الاسم، القسم، الموبايل، التلميحات)</p>
-              </div>
 
-              <div class="import-row" style="margin-top:16px;">
-                <input
-                  id="google-sheet-url-input"
-                  type="url"
-                  dir="auto"
-                  class="field-input"
-                  placeholder="أو الصق رابط Google Sheets عام (Anyone with the link)..."
-                  data-i18n-placeholder="googleSheetPlaceholder"
-                />
-                <button type="button" id="import-google-sheet-btn" class="btn btn-pine">
-                  <span data-i18n="importGoogleBtn">استيراد الشيت</span>
-                </button>
-              </div>
-            </div>
+                <!-- Strictly 2 Input Options: Excel/CSV Sheet OR Form -->
+                <div class="tabs-bar" role="tablist">
+                  <button type="button" id="admin-mode-excel" class="tab-btn active" role="tab" aria-selected="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+                    <span data-i18n="modeExcelTab">رفع شيت Excel / CSV</span>
+                  </button>
+                  <button type="button" id="admin-mode-form" class="tab-btn" role="tab" aria-selected="false">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                    <span data-i18n="modeFormTab">فورم التسجيل</span>
+                  </button>
+                </div>
 
-            <!-- SUB-PANEL B: REGISTRATION FORM OPTIONS -->
-            <div id="admin-panel-form" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
-              <div class="admin-form-share-card">
-                <div>
-                  <strong style="display:block;color:var(--gold-300);font-size:1rem;margin-bottom:4px;" data-i18n="adminFormTitle">
-                    استقبال المشاركين عبر فورم التسجيل
-                  </strong>
-                  <p style="margin:0;font-size:0.88rem;color:var(--ink-light-muted);line-height:1.6;" data-i18n="adminFormDesc">
-                    يمكنك فتح الفورم مباشرة على هذا الجهاز ليسجّل كل شخص بنفسه، أو مشاركة رابط الفورم مع فريقك ليصل تسجيل كل شخص إليك عبر واتساب وتضيفه بضغطة واحدة.
+                <!-- SUB-PANEL A: EXCEL / CSV ONLY -->
+                <div id="admin-panel-excel">
+                  <div id="sheet-dropzone" class="dropzone" tabindex="0" role="button">
+                    <input id="sheet-file-input" type="file" accept=".xlsx,.xls,.csv" style="display:none" />
+                    <div class="dropzone-icon">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                    </div>
+                    <p class="dropzone-title" data-i18n="dropzoneTitle">اسحب ملف Excel أو CSV هنا، أو اضغط للاختيار</p>
+                    <p class="dropzone-sub" data-i18n="dropzoneSub">يدعم .xlsx و .xls و .csv (الاسم، القسم، واتساب)</p>
+                  </div>
+                </div>
+
+                <!-- SUB-PANEL B: REGISTRATION FORM ONLY -->
+                <div id="admin-panel-form" class="hidden" style="display:flex;flex-direction:column;gap:16px;">
+                  <div class="admin-form-share-card">
+                    <div>
+                      <strong style="display:block;color:var(--gold-300);font-size:1rem;margin-bottom:4px;" data-i18n="adminFormTitle">
+                        استقبال المشاركين عبر فورم التسجيل
+                      </strong>
+                      <p style="margin:0;font-size:0.88rem;color:var(--ink-light-muted);line-height:1.6;" data-i18n="adminFormDesc">
+                        افتح صفحة الفورم المباشرة ليسجّل كل مشارك اسمه بنفسه، أو أضف المشاركين من الفورم السريع أدناه.
+                      </p>
+                    </div>
+
+                    <div class="import-row">
+                      <input
+                        id="admin-wa-phone-input"
+                        type="tel"
+                        dir="auto"
+                        class="field-input"
+                        placeholder="رقم واتساب الأدمن (اختياري، مثال: 01012345678)"
+                        data-i18n-placeholder="adminWaPlaceholder"
+                      />
+                      <button type="button" id="copy-form-link-btn" class="btn btn-gold">
+                        <span data-i18n="copyFormLinkBtn">نسخ رابط الفورم</span>
+                      </button>
+                      <button type="button" id="open-form-tab-btn" class="btn btn-pine">
+                        <span data-i18n="openFormNowBtn">فتح الفورم الآن</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Inline Quick Form (No Wishlist) -->
+                  <div class="admin-form-share-card">
+                    <strong style="color:var(--ink-light);font-size:0.95rem;" data-i18n="inlineFormHeading">إضافة مشارك من الفورم السريع:</strong>
+                    <div class="form-grid-2">
+                      <input id="inline-form-name" type="text" class="field-input" placeholder="الاسم بالكامل *" data-i18n-placeholder="regNamePlaceholder" />
+                      <input id="inline-form-dept" type="text" class="field-input" placeholder="القسم / الفريق (اختياري)" data-i18n-placeholder="regDeptPlaceholder" />
+                    </div>
+                    <div class="import-row">
+                      <input id="inline-form-phone" type="tel" dir="auto" class="field-input" placeholder="رقم الواتساب (اختياري)" data-i18n-placeholder="regPhonePlaceholder" />
+                      <button type="button" id="inline-form-add-btn" class="btn btn-pine">
+                        <span data-i18n="inlineFormAddBtn">+ إضافة للقائمة</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sheet-info-banner" class="alert-banner alert-success hidden" style="margin-top:16px;" role="status">
+                  <span id="sheet-info-text"></span>
+                </div>
+
+                <!-- Unified Participants Table (No Wishlist Column) -->
+                <div style="margin-top:22px;">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <strong style="font-size:1rem;" data-i18n="participantsPreviewTitle">المشاركون الجاهزون للسحب</strong>
+                      <span id="participants-count-badge" class="mono-chip">0</span>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      <button type="button" id="export-participants-excel-btn" class="btn btn-pine btn-sm hidden">
+                        <span data-i18n="exportParticipantsExcelBtn">تصدير كـ Excel</span>
+                      </button>
+                      <button type="button" id="clear-list-btn" class="btn btn-pine btn-sm hidden">
+                        <span data-i18n="clearListBtn">مسح القائمة</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <p id="min-participants-hint" style="margin:8px 0 14px;font-size:0.88rem;color:var(--ink-light-muted);" data-i18n="minParticipantsHint">
+                    يلزم 3 مشاركين على الأقل لإجراء القرعة.
                   </p>
-                </div>
 
-                <div class="import-row">
-                  <input
-                    id="admin-wa-phone-input"
-                    type="tel"
-                    dir="auto"
-                    class="field-input"
-                    placeholder="رقم واتساب الأدمن لاستقبال ردود الفورم (اختياري، مثال: 01012345678)"
-                    data-i18n-placeholder="adminWaPlaceholder"
-                  />
-                  <button type="button" id="copy-form-link-btn" class="btn btn-gold">
-                    <span data-i18n="copyFormLinkBtn">نسخ رابط الفورم</span>
-                  </button>
-                  <button type="button" id="open-form-tab-btn" class="btn btn-pine">
-                    <span data-i18n="openFormNowBtn">فتح الفورم الآن</span>
-                  </button>
+                  <div id="participants-table-wrap" class="table-scroll hidden">
+                    <table class="santa-table">
+                      <thead>
+                        <tr>
+                          <th>#</th>
+                          <th data-i18n="colName">الاسم</th>
+                          <th data-i18n="colNote">القسم</th>
+                          <th data-i18n="colPhone">واتساب</th>
+                          <th data-i18n="colAction">حذف</th>
+                        </tr>
+                      </thead>
+                      <tbody id="participants-tbody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
 
-              <!-- Inline Quick Registration Form right inside Admin too -->
-              <div class="admin-form-share-card">
-                <strong style="color:var(--ink-light);font-size:0.95rem;" data-i18n="inlineFormHeading">أو أضف مشاركاً مباشرة من الفورم السريع:</strong>
-                <div class="form-grid-2">
-                  <input id="inline-form-name" type="text" class="field-input" placeholder="الاسم بالكامل *" data-i18n-placeholder="regNamePlaceholder" />
-                  <input id="inline-form-dept" type="text" class="field-input" placeholder="القسم / الفريق (اختياري)" data-i18n-placeholder="regDeptPlaceholder" />
-                  <input id="inline-form-phone" type="tel" dir="auto" class="field-input" placeholder="رقم الواتساب (اختياري)" data-i18n-placeholder="regPhonePlaceholder" />
-                  <input id="inline-form-wishlist" type="text" class="field-input" placeholder="تلميحات الهدية (اختياري)" data-i18n-placeholder="regWishlistShortPlaceholder" />
-                </div>
-                <div>
-                  <button type="button" id="inline-form-add-btn" class="btn btn-pine btn-sm">
-                    <span data-i18n="inlineFormAddBtn">+ إضافة المشارك للقائمة</span>
-                  </button>
+              <!-- Panel 2: Event Details & Launch -->
+              <div class="evergreen-panel">
+                <h2 style="margin:0 0 18px;font-family:var(--font-display);font-size:1.45rem;" data-i18n="settingsSectionTitle">
+                  2. تفاصيل الاحتفال وإطلاق القرعة
+                </h2>
+
+                <div class="form-stack">
+                  <div class="form-grid-2">
+                    <div class="field-group">
+                      <label for="event-title-input" class="field-label" data-i18n="eventTitleLabel">اسم الاحتفال / الفريق</label>
+                      <input id="event-title-input" type="text" required class="field-input" placeholder="مثال: سكرت سنتا كريسمس 2026" data-i18n-placeholder="eventTitlePlaceholder" />
+                    </div>
+                    <div class="field-group">
+                      <label for="event-budget-input" class="field-label" data-i18n="budgetInputLabel">ميزانية الهدية (اختياري)</label>
+                      <input id="event-budget-input" type="text" class="field-input" placeholder="مثال: 300 جنيه" data-i18n-placeholder="budgetInputPlaceholder" />
+                    </div>
+                    <div class="field-group">
+                      <label for="event-date-input" class="field-label" data-i18n="dateInputLabel">موعد تسليم الهدايا (اختياري)</label>
+                      <input id="event-date-input" type="date" dir="ltr" class="field-input" />
+                    </div>
+                    <div class="field-group">
+                      <label for="event-desc-input" class="field-label" data-i18n="eventDescLabel">رسالة ترحيبية (اختياري)</label>
+                      <input id="event-desc-input" type="text" class="field-input" placeholder="مثال: كل عام وأنتم بخير!" data-i18n-placeholder="eventDescPlaceholder" />
+                    </div>
+                  </div>
+
+                  <label class="checkbox-row">
+                    <input id="prevent-mutual-checkbox" type="checkbox" checked />
+                    <span data-i18n="preventMutualLabel">منع التبادل المتبادل (ألا يشتري شخصان لبعضهما البعض A ↔ B)</span>
+                  </label>
+
+                  <div style="padding-top:6px;">
+                    <button type="submit" id="run-secret-draw-btn" class="btn btn-crimson btn-full" disabled>
+                      <span id="run-draw-label" data-i18n="runDrawBtn">إجراء القرعة وتوليد الحسابات</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </form>
 
-            <!-- SUB-PANEL C: MANUAL PASTE / FORM REPLIES IMPORT -->
-            <div id="admin-panel-paste" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
-              <p style="margin:0;font-size:0.88rem;color:var(--ink-light-muted);" data-i18n="pasteModeHint">
-                الصق الأسماء (اسم في كل سطر) أو الصق سطور ردود الفورم التي أرسلها المشاركون لك (الاسم، القسم، الموبايل، التلميحات):
-              </p>
-              <textarea
-                id="manual-names-textarea"
-                class="field-textarea"
-                rows="5"
-                placeholder="محمد مندي, الهندسة, 01012345678, قهوة مختصة&#10;سارة أحمد, التصميم, 01123456789, شموع معطرة&#10;أحمد طارق, التسويق, , سماعة بلوتوث"
-                data-i18n-placeholder="manualPastePlaceholder"
-              ></textarea>
+            <!-- Admin Draw Results Panel -->
+            <div id="organizer-results-panel" class="evergreen-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
               <div>
-                <button type="button" id="add-manual-names-btn" class="btn btn-pine btn-sm">
-                  <span data-i18n="addManualBtn">+ إضافة الأسماء للقائمة</span>
+                <h2 style="margin:0 0 8px;font-family:var(--font-display);font-size:1.8rem;color:var(--gold-300);" data-i18n="drawSuccessTitle">
+                  تمت القرعة وتجهيز كروت الخربشة!
+                </h2>
+                <p style="margin:0;color:var(--ink-light-muted);max-width:64ch;line-height:1.6;" data-i18n="drawSuccessSub">
+                  احفظ ملف الحسابات أو أرسل لكل مشارك رسالته على واتساب. ويمكنك تعديل مين مع مين في أي وقت من اللوحة الجانبية وتحديث الروابط فوراً.
+                </p>
+              </div>
+
+              <div id="draw-updated-toast" class="alert-banner alert-success hidden" role="status">
+                <span data-i18n="pairingsUpdatedToast">تم حفظ تعديلات التوزيع وتحديث جميع الروابط وملفات التحميل بنجاح!</span>
+              </div>
+
+              <div id="group-link-box" class="group-share-box hidden">
+                <div>
+                  <strong style="display:block;color:var(--gold-300);margin-bottom:4px;" data-i18n="groupLinkTitle">رابط واحد مشترك للمجموعة كلها (اختياري)</strong>
+                  <span style="font-size:0.84rem;color:var(--ink-light-muted);" data-i18n="groupLinkSub">
+                    أرسل هذا الرابط في الجروب، ثم أرسل لكل شخص اسم المستخدم وكلمة المرور الخاصة به.
+                  </span>
+                </div>
+                <button type="button" id="copy-group-link-btn" class="btn btn-gold btn-sm">
+                  <span data-i18n="copyGroupLinkBtn">نسخ الرابط المشترك</span>
                 </button>
               </div>
-            </div>
 
-            <div id="sheet-info-banner" class="alert-banner alert-success hidden" style="margin-top:16px;" role="status">
-              <span id="sheet-info-text"></span>
-            </div>
-
-            <!-- Unified Participants List -->
-            <div style="margin-top:22px;">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-                <div style="display:flex;align-items:center;gap:10px;">
-                  <strong style="font-size:1rem;" data-i18n="participantsPreviewTitle">المشاركون الجاهزون للسحب</strong>
-                  <span id="participants-count-badge" class="mono-chip">0</span>
-                </div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="export-participants-excel-btn" class="btn btn-pine btn-sm hidden">
-                    <span data-i18n="exportParticipantsExcelBtn">تصدير القائمة كـ Excel</span>
-                  </button>
-                  <button type="button" id="clear-list-btn" class="btn btn-pine btn-sm hidden">
-                    <span data-i18n="clearListBtn">مسح القائمة</span>
-                  </button>
-                </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" id="download-creds-excel-btn" class="btn btn-gold">
+                  <span data-i18n="downloadExcelCreds">تحميل ملف Excel بالحسابات</span>
+                </button>
+                <button type="button" id="download-creds-csv-btn" class="btn btn-pine">
+                  <span data-i18n="downloadCsvCreds">تحميل CSV</span>
+                </button>
+                <button type="button" id="start-another-draw-btn" class="btn btn-pine">
+                  <span data-i18n="startAnotherDraw">إنشاء سحب جديد</span>
+                </button>
               </div>
 
-              <p id="min-participants-hint" style="margin:8px 0 14px;font-size:0.88rem;color:var(--ink-light-muted);" data-i18n="minParticipantsHint">
-                يلزم 3 مشاركين على الأقل لإجراء قرعة سرية آمنة.
-              </p>
-
-              <div id="participants-table-wrap" class="table-scroll hidden">
-                <table class="santa-table">
+              <div class="table-scroll">
+                <table class="santa-table" id="credentials-results-table">
                   <thead>
                     <tr>
-                      <th>#</th>
                       <th data-i18n="colName">الاسم</th>
-                      <th data-i18n="colNote">القسم / ملاحظة</th>
-                      <th data-i18n="colPhone">واتساب</th>
-                      <th data-i18n="colWishlist">تلميحات الهدية</th>
-                      <th data-i18n="colAction">حذف</th>
+                      <th data-i18n="usernameLabel">اسم المستخدم</th>
+                      <th data-i18n="passwordLabel">كلمة المرور</th>
+                      <th data-i18n="colShare">إرسال الدعوة</th>
                     </tr>
                   </thead>
-                  <tbody id="participants-tbody"></tbody>
+                  <tbody id="credentials-tbody"></tbody>
                 </table>
               </div>
             </div>
           </div>
 
-          <!-- Panel 2: Settings & Launch -->
-          <div class="evergreen-panel">
-            <h2 style="margin:0 0 18px;font-family:var(--font-display);font-size:1.45rem;" data-i18n="settingsSectionTitle">
-              2. تفاصيل الاحتفال وإطلاق القرعة
-            </h2>
-
-            <div class="form-stack">
-              <div class="form-grid-2">
-                <div class="field-group">
-                  <label for="event-title-input" class="field-label" data-i18n="eventTitleLabel">اسم الاحتفال / الفريق</label>
-                  <input id="event-title-input" type="text" required class="field-input" placeholder="مثال: سكرت سنتا كريسمس 2026" data-i18n-placeholder="eventTitlePlaceholder" />
-                </div>
-                <div class="field-group">
-                  <label for="event-budget-input" class="field-label" data-i18n="budgetInputLabel">ميزانية الهدية (اختياري)</label>
-                  <input id="event-budget-input" type="text" class="field-input" placeholder="مثال: 300 جنيه" data-i18n-placeholder="budgetInputPlaceholder" />
-                </div>
-                <div class="field-group">
-                  <label for="event-date-input" class="field-label" data-i18n="dateInputLabel">موعد تسليم الهدايا (اختياري)</label>
-                  <input id="event-date-input" type="date" dir="ltr" class="field-input" />
-                </div>
-                <div class="field-group">
-                  <label for="event-desc-input" class="field-label" data-i18n="eventDescLabel">رسالة ترحيبية (اختياري)</label>
-                  <input id="event-desc-input" type="text" class="field-input" placeholder="مثال: كل عام وأنتم بخير! موعدنا الخميس الساعة 4" data-i18n-placeholder="eventDescPlaceholder" />
-                </div>
-              </div>
-
-              <label class="checkbox-row">
-                <input id="prevent-mutual-checkbox" type="checkbox" checked />
-                <span data-i18n="preventMutualLabel">منع التبادل المتبادل (ألا يشتري شخصان لبعضهما البعض A ↔ B)</span>
-              </label>
-
-              <div style="padding-top:6px;">
-                <button type="submit" id="run-secret-draw-btn" class="btn btn-crimson btn-full" disabled>
-                  <span id="run-draw-label" data-i18n="runDrawBtn">إجراء القرعة العشوائية وتوليد الحسابات</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-
-        <!-- Admin Draw Results View -->
-        <div id="organizer-results-panel" class="evergreen-panel hidden" style="display:flex;flex-direction:column;gap:20px;">
-          <div>
-            <h2 style="margin:0 0 8px;font-family:var(--font-display);font-size:1.8rem;color:var(--gold-300);" data-i18n="drawSuccessTitle">
-              تمت القرعة بنجاح وأُغلقت الظروف السرية!
-            </h2>
-            <p style="margin:0;color:var(--ink-light-muted);max-width:64ch;line-height:1.6;" data-i18n="drawSuccessSub">
-              كل شخص حصل على اسم عشوائي مشفّر بكلمة مروره فقط. احفظ ملف الحسابات الآن أو أرسل لكل مشارك رسالته الجاهزة على واتساب.
-            </p>
-          </div>
-
-          <div class="alert-banner alert-gold">
-            <span data-i18n="secretNoticeBanner">
-              لحماية المفاجأة: جدول الحسابات وملف Excel يحتويان فقط على اسم المستخدم وكلمة المرور والرابط المشفّر، ولا يكشفان أبداً لمن سيشتري كل شخص هديته.
-            </span>
-          </div>
-
-          <div id="group-link-box" class="group-share-box hidden">
+          <!-- RIGHT / SIDE PANEL: ADMIN MANUAL PAIRING & LIVE OVERRIDE -->
+          <aside id="admin-pairing-sidebar" class="pairing-sidebar" aria-label="Manual Pairing Controls">
             <div>
-              <strong style="display:block;color:var(--gold-300);margin-bottom:4px;" data-i18n="groupLinkTitle">رابط واحد مشترك للمجموعة كلها (اختياري)</strong>
-              <span style="font-size:0.84rem;color:var(--ink-light-muted);" data-i18n="groupLinkSub">
-                يمكنك إرسال هذا الرابط في جروب الفريق، ثم إرسال اسم المستخدم وكلمة المرور لكل شخص على حدة.
-              </span>
+              <h2 style="margin:0 0 6px;font-family:var(--font-display);font-size:1.38rem;color:var(--gold-300);" data-i18n="sidebarPairingTitle">
+                تخصيص وتعديل مين مع مين
+              </h2>
+              <p id="sidebar-pairing-sub" style="margin:0;font-size:0.83rem;color:var(--ink-light-muted);line-height:1.55;" data-i18n="sidebarPairingSub">
+                اتركه "عشوائي" للتوزيع التلقائي، أو اختر يدوياً من سيشتري هدية لمن — ويمكنك تعديل أي شخص حتى بعد السحب.
+              </p>
             </div>
-            <button type="button" id="copy-group-link-btn" class="btn btn-gold btn-sm">
-              <span data-i18n="copyGroupLinkBtn">نسخ الرابط المشترك</span>
-            </button>
-          </div>
 
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" id="download-creds-excel-btn" class="btn btn-gold">
-              <span data-i18n="downloadExcelCreds">تحميل ملف Excel بالحسابات</span>
-            </button>
-            <button type="button" id="download-creds-csv-btn" class="btn btn-pine">
-              <span data-i18n="downloadCsvCreds">تحميل CSV</span>
-            </button>
-            <button type="button" id="start-another-draw-btn" class="btn btn-pine">
-              <span data-i18n="startAnotherDraw">إنشاء سحب جديد</span>
-            </button>
-          </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="sidebar-shuffle-btn" class="btn btn-pine btn-sm" style="flex:1;" disabled>
+                <span data-i18n="sidebarShuffleBtn">توزيع عشوائي للمعاينة</span>
+              </button>
+              <button type="button" id="sidebar-reset-btn" class="btn btn-pine btn-sm" disabled>
+                <span data-i18n="sidebarResetBtn">تصفير</span>
+              </button>
+            </div>
 
-          <div class="table-scroll">
-            <table class="santa-table" id="credentials-results-table">
-              <thead>
-                <tr>
-                  <th data-i18n="colName">الاسم</th>
-                  <th data-i18n="usernameLabel">اسم المستخدم</th>
-                  <th data-i18n="passwordLabel">كلمة المرور</th>
-                  <th data-i18n="colShare">إرسال الدعوة</th>
-                </tr>
-              </thead>
-              <tbody id="credentials-tbody"></tbody>
-            </table>
-          </div>
+            <div id="sidebar-conflict-banner" class="alert-banner alert-error hidden" style="padding:10px 12px;font-size:0.82rem;" role="alert">
+              <span id="sidebar-conflict-text"></span>
+            </div>
+
+            <p id="sidebar-empty-hint" style="margin:6px 0;font-size:0.85rem;color:var(--ink-light-muted);" data-i18n="sidebarEmptyHint">
+              أضف 3 مشاركين على الأقل من الشيت أو الفورم ليظهروا هنا وتتحكم في توزيعهم.
+            </p>
+
+            <div id="sidebar-pairing-list" class="pairing-list hidden"></div>
+
+            <button type="button" id="sidebar-save-live-btn" class="btn btn-gold btn-full hidden">
+              <span data-i18n="sidebarSaveLiveBtn">حفظ التعديلات وتحديث الروابط</span>
+            </button>
+          </aside>
         </div>
       </section>
     </main>
 
     <footer class="site-footer">
-      Secret Santa Christmas Exchange &bull; End-to-End AES-256-GCM Encrypted &bull; GitHub Pages
+      Secret Santa Christmas Exchange &bull; Scratch Card Edition &bull; GitHub Pages
     </footer>
   </div>
 
