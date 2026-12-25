@@ -52,10 +52,10 @@ export interface CreateEventInput {
   exchangeDate?: string | null;
   adminPin: string;
   preventMutualPairs?: boolean;
+  pinnedByIndex?: Record<number, number>;
   participants: Array<{
     displayName: string;
     note?: string;
-    wishlist?: string;
   }>;
 }
 
@@ -80,6 +80,7 @@ export interface CreateEventResult {
     createdAt: string;
   };
   credentials: GeneratedCredential[];
+  assignments: Array<{ giverId: string; recipientId: string }>;
 }
 
 export interface ParticipantMeView {
@@ -87,7 +88,6 @@ export interface ParticipantMeView {
     id: string;
     displayName: string;
     note: string;
-    wishlist: string;
     username: string;
     hasRevealed: boolean;
     revealedAt: string | null;
@@ -103,7 +103,6 @@ export interface ParticipantMeView {
   recipient: {
     displayName: string;
     note: string;
-    wishlist: string;
   };
 }
 
@@ -129,6 +128,10 @@ export interface AdminEventSummary {
     username: string;
     hasRevealed: boolean;
     revealedAt: string | null;
+  }>;
+  assignments: Array<{
+    giverId: string;
+    recipientId: string;
   }>;
 }
 
@@ -207,7 +210,6 @@ export async function createEventWithDraw(
     .map((p) => ({
       displayName: p.displayName.trim().slice(0, 80),
       note: (p.note || "").trim().slice(0, 140),
-      wishlist: (p.wishlist || "").trim().slice(0, 400),
     }))
     .filter((p) => p.displayName.length > 0);
 
@@ -229,6 +231,7 @@ export async function createEventWithDraw(
   const slug = generateEventSlug(title);
   const adminCodeHash = hashSecret(input.adminPin.trim());
   const preventMutualPairs = input.preventMutualPairs ?? true;
+  const pinnedByIndex = input.pinnedByIndex ?? {};
   const exchangeDate =
     input.exchangeDate && /^\d{4}-\d{2}-\d{2}$/.test(input.exchangeDate)
       ? input.exchangeDate
@@ -243,6 +246,7 @@ export async function createEventWithDraw(
       exchangeDate,
       adminCodeHash,
       preventMutualPairs,
+      pinnedByIndex,
       participants: cleaned,
     });
   }
@@ -255,6 +259,7 @@ export async function createEventWithDraw(
     exchangeDate,
     adminCodeHash,
     preventMutualPairs,
+    pinnedByIndex,
     participants: cleaned,
   });
 }
@@ -267,13 +272,12 @@ async function createEventSupabase(params: {
   exchangeDate: string | null;
   adminCodeHash: string;
   preventMutualPairs: boolean;
-  participants: Array<{ displayName: string; note: string; wishlist: string }>;
+  pinnedByIndex: Record<number, number>;
+  participants: Array<{ displayName: string; note: string }>;
 }): Promise<CreateEventResult> {
   const sb = getSupabaseAdmin();
 
-  const { data: existingUsers } = await sb
-    .from("participants")
-    .select("username");
+  const { data: existingUsers } = await sb.from("participants").select("username");
   const usedUsernames = new Set<string>(
     (existingUsers ?? []).map((u: { username: string }) => u.username.toLowerCase())
   );
@@ -304,7 +308,6 @@ async function createEventSupabase(params: {
       return {
         displayName: p.displayName,
         note: p.note,
-        wishlist: p.wishlist,
         username,
         plainPassword,
         passwordHash: hashSecret(plainPassword),
@@ -318,7 +321,7 @@ async function createEventSupabase(params: {
           event_id: eventRow.id,
           display_name: s.displayName,
           note: s.note,
-          wishlist: s.wishlist,
+          wishlist: "",
           username: s.username,
           password_hash: s.passwordHash,
           has_revealed: false,
@@ -330,9 +333,19 @@ async function createEventSupabase(params: {
       throw new Error(`Failed to insert participants: ${partErr?.message || "Mismatch"}`);
     }
 
+    // Preserve staged order so pinnedByIndex aligns with inserted IDs
+    const byUsernameRow = new Map<
+      string,
+      { id: string; username: string; display_name: string; note: string }
+    >(insertedParticipants.map((r: { id: string; username: string; display_name: string; note: string }) => [r.username, r]));
+    const orderedInserted = staged.map((s) => byUsernameRow.get(s.username)!);
+
     const pairs = createSecretSantaMatching(
-      insertedParticipants.map((p: { id: string }) => ({ id: p.id })),
-      { preventMutualPairs: params.preventMutualPairs }
+      orderedInserted.map((p) => ({ id: p.id })),
+      {
+        preventMutualPairs: params.preventMutualPairs,
+        pinnedByIndex: params.pinnedByIndex,
+      }
     );
 
     const { error: assignErr } = await sb.from("assignments").insert(
@@ -348,15 +361,13 @@ async function createEventSupabase(params: {
     }
 
     const byUsername = new Map(staged.map((s) => [s.username, s]));
-    const credentials: GeneratedCredential[] = insertedParticipants.map(
-      (row: { id: string; username: string; display_name: string; note: string }) => ({
-        id: row.id,
-        displayName: row.display_name,
-        note: row.note,
-        username: row.username,
-        password: byUsername.get(row.username)?.plainPassword || "",
-      })
-    );
+    const credentials: GeneratedCredential[] = orderedInserted.map((row) => ({
+      id: row.id,
+      displayName: row.display_name,
+      note: row.note,
+      username: row.username,
+      password: byUsername.get(row.username)?.plainPassword || "",
+    }));
 
     return {
       event: {
@@ -371,9 +382,12 @@ async function createEventSupabase(params: {
         createdAt: eventRow.created_at,
       },
       credentials,
+      assignments: pairs.map((p) => ({
+        giverId: p.giver.id,
+        recipientId: p.recipient.id,
+      })),
     };
   } catch (err) {
-    // Roll back event on partial failure (cascades to participants & assignments)
     await sb.from("events").delete().eq("id", eventRow.id);
     throw err;
   }
@@ -387,7 +401,8 @@ function createEventLocal(params: {
   exchangeDate: string | null;
   adminCodeHash: string;
   preventMutualPairs: boolean;
-  participants: Array<{ displayName: string; note: string; wishlist: string }>;
+  pinnedByIndex: Record<number, number>;
+  participants: Array<{ displayName: string; note: string }>;
 }): CreateEventResult {
   const db = readLocalDb();
   const usedUsernames = new Set(db.participants.map((p) => p.username.toLowerCase()));
@@ -423,7 +438,7 @@ function createEventLocal(params: {
       eventId: event.id,
       displayName: p.displayName,
       note: p.note,
-      wishlist: p.wishlist,
+      wishlist: "",
       username,
       passwordHash: hashSecret(plainPassword),
       hasRevealed: false,
@@ -434,6 +449,7 @@ function createEventLocal(params: {
 
   const pairs = createSecretSantaMatching(newParticipants, {
     preventMutualPairs: params.preventMutualPairs,
+    pinnedByIndex: params.pinnedByIndex,
   });
 
   const newAssignments: AssignmentRecord[] = pairs.map((pair) => ({
@@ -462,6 +478,10 @@ function createEventLocal(params: {
       createdAt: event.createdAt,
     },
     credentials,
+    assignments: newAssignments.map((a) => ({
+      giverId: a.giverId,
+      recipientId: a.recipientId,
+    })),
   };
 }
 
@@ -502,7 +522,7 @@ export async function getParticipantMeView(
 
     const { data: me } = await sb
       .from("participants")
-      .select("id, event_id, display_name, note, wishlist, username, has_revealed, revealed_at")
+      .select("id, event_id, display_name, note, username, has_revealed, revealed_at")
       .eq("id", participantId)
       .maybeSingle();
 
@@ -525,7 +545,7 @@ export async function getParticipantMeView(
 
     const { data: recipient } = await sb
       .from("participants")
-      .select("display_name, note, wishlist")
+      .select("display_name, note")
       .eq("id", assignment.recipient_id)
       .single();
 
@@ -536,7 +556,6 @@ export async function getParticipantMeView(
         id: me.id,
         displayName: me.display_name,
         note: me.note,
-        wishlist: me.wishlist,
         username: me.username,
         hasRevealed: me.has_revealed,
         revealedAt: me.revealed_at,
@@ -552,7 +571,6 @@ export async function getParticipantMeView(
       recipient: {
         displayName: recipient.display_name,
         note: recipient.note,
-        wishlist: recipient.wishlist,
       },
     };
   }
@@ -571,7 +589,6 @@ export async function getParticipantMeView(
       id: me.id,
       displayName: me.displayName,
       note: me.note,
-      wishlist: me.wishlist,
       username: me.username,
       hasRevealed: me.hasRevealed,
       revealedAt: me.revealedAt,
@@ -587,7 +604,6 @@ export async function getParticipantMeView(
     recipient: {
       displayName: recipient.displayName,
       note: recipient.note,
-      wishlist: recipient.wishlist,
     },
   };
 }
@@ -612,32 +628,6 @@ export async function markParticipantRevealed(participantId: string): Promise<vo
     me.revealedAt = now;
     writeLocalDb(db);
   }
-}
-
-export async function updateParticipantWishlist(
-  participantId: string,
-  wishlist: string
-): Promise<string> {
-  const cleaned = wishlist.trim().slice(0, 400);
-
-  if (getStorageMode() === "supabase") {
-    const sb = getSupabaseAdmin();
-    const { error } = await sb
-      .from("participants")
-      .update({ wishlist: cleaned })
-      .eq("id", participantId);
-    if (error) {
-      throw new Error(`Failed to update wishlist: ${error.message}`);
-    }
-    return cleaned;
-  }
-
-  const db = readLocalDb();
-  const me = db.participants.find((p) => p.id === participantId);
-  if (!me) throw new Error("Participant not found.");
-  me.wishlist = cleaned;
-  writeLocalDb(db);
-  return cleaned;
 }
 
 export async function authenticateAdmin(
@@ -672,18 +662,23 @@ export async function getAdminEventSummary(
 ): Promise<AdminEventSummary | null> {
   if (getStorageMode() === "supabase") {
     const sb = getSupabaseAdmin();
-    const [{ data: event }, { data: participants }] = await Promise.all([
-      sb
-        .from("events")
-        .select("id, slug, title, description, budget, exchange_date, prevent_mutual_pairs, created_at")
-        .eq("id", eventId)
-        .maybeSingle(),
-      sb
-        .from("participants")
-        .select("id, display_name, note, username, has_revealed, revealed_at")
-        .eq("event_id", eventId)
-        .order("created_at", { ascending: true }),
-    ]);
+    const [{ data: event }, { data: participants }, { data: assignments }] =
+      await Promise.all([
+        sb
+          .from("events")
+          .select("id, slug, title, description, budget, exchange_date, prevent_mutual_pairs, created_at")
+          .eq("id", eventId)
+          .maybeSingle(),
+        sb
+          .from("participants")
+          .select("id, display_name, note, username, has_revealed, revealed_at")
+          .eq("event_id", eventId)
+          .order("created_at", { ascending: true }),
+        sb
+          .from("assignments")
+          .select("giver_id, recipient_id")
+          .eq("event_id", eventId),
+      ]);
 
     if (!event) return null;
     const list = (participants ?? []).map(
@@ -720,6 +715,12 @@ export async function getAdminEventSummary(
         revealedCount: list.filter((p) => p.hasRevealed).length,
       },
       participants: list,
+      assignments: (assignments ?? []).map(
+        (a: { giver_id: string; recipient_id: string }) => ({
+          giverId: a.giver_id,
+          recipientId: a.recipient_id,
+        })
+      ),
     };
   }
 
@@ -737,6 +738,10 @@ export async function getAdminEventSummary(
       revealedAt: p.revealedAt,
     }));
 
+  const eventAssignments = db.assignments
+    .filter((a) => a.eventId === eventId)
+    .map((a) => ({ giverId: a.giverId, recipientId: a.recipientId }));
+
   return {
     event: {
       id: event.id,
@@ -753,7 +758,69 @@ export async function getAdminEventSummary(
       revealedCount: list.filter((p) => p.hasRevealed).length,
     },
     participants: list,
+    assignments: eventAssignments,
   };
+}
+
+export async function updateEventAssignments(
+  eventId: string,
+  pairs: Array<{ giverId: string; recipientId: string }>
+): Promise<Array<{ giverId: string; recipientId: string }>> {
+  const summary = await getAdminEventSummary(eventId);
+  if (!summary) throw new Error("Event not found.");
+
+  const validIds = new Set(summary.participants.map((p) => p.id));
+  if (pairs.length !== validIds.size) {
+    throw new Error("All participants must be included in the pairing update.");
+  }
+
+  const seenGivers = new Set<string>();
+  const seenRecipients = new Set<string>();
+
+  for (const pair of pairs) {
+    if (!validIds.has(pair.giverId) || !validIds.has(pair.recipientId)) {
+      throw new Error("Invalid participant ID in pairing.");
+    }
+    if (pair.giverId === pair.recipientId) {
+      throw new Error("A participant cannot be paired with themselves.");
+    }
+    if (seenGivers.has(pair.giverId) || seenRecipients.has(pair.recipientId)) {
+      throw new Error("Duplicate giver or recipient detected.");
+    }
+    seenGivers.add(pair.giverId);
+    seenRecipients.add(pair.recipientId);
+  }
+
+  if (getStorageMode() === "supabase") {
+    const sb = getSupabaseAdmin();
+    await sb.from("assignments").delete().eq("event_id", eventId);
+    const { error } = await sb.from("assignments").insert(
+      pairs.map((p) => ({
+        event_id: eventId,
+        giver_id: p.giverId,
+        recipient_id: p.recipientId,
+      }))
+    );
+    if (error) {
+      throw new Error(`Failed to update assignments: ${error.message}`);
+    }
+    return pairs;
+  }
+
+  const db = readLocalDb();
+  const now = new Date().toISOString();
+  db.assignments = db.assignments.filter((a) => a.eventId !== eventId);
+  db.assignments.push(
+    ...pairs.map((p) => ({
+      id: crypto.randomUUID(),
+      eventId,
+      giverId: p.giverId,
+      recipientId: p.recipientId,
+      createdAt: now,
+    }))
+  );
+  writeLocalDb(db);
+  return pairs;
 }
 
 export async function resetParticipantPassword(

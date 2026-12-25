@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
       exchangeDate,
       adminPin,
       preventMutualPairs,
+      pinnedByIndex,
       participants,
     } = body ?? {};
 
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
       exchangeDate: typeof exchangeDate === "string" ? exchangeDate : null,
       adminPin,
       preventMutualPairs: preventMutualPairs !== false,
+      pinnedByIndex:
+        pinnedByIndex && typeof pinnedByIndex === "object" ? pinnedByIndex : {},
       participants,
     });
 

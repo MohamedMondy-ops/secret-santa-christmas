@@ -3,7 +3,6 @@ import * as XLSX from "xlsx";
 export interface ParsedParticipant {
   displayName: string;
   note: string;
-  wishlist: string;
 }
 
 export interface SheetParseResult {
@@ -53,35 +52,7 @@ const NOTE_HEADERS = new Set([
   "الإدارة",
   "الادارة",
   "المجموعة",
-  "البريد",
   "الوظيفة",
-]);
-
-const WISHLIST_HEADERS = new Set([
-  "wishlist",
-  "wish",
-  "wishes",
-  "gift",
-  "gifts",
-  "gift hint",
-  "gift hints",
-  "gift ideas",
-  "hint",
-  "hints",
-  "preferences",
-  "هدية",
-  "هديه",
-  "الهدية",
-  "المفضلة",
-  "المفضله",
-  "تلميحات",
-  "تلميحات الهدية",
-  "تلميحات الهديه",
-  "تلميحات مبدئية",
-  "أفكار الهدية",
-  "افكار الهدية",
-  "رغبات",
-  "اقتراحات",
 ]);
 
 function normalizeCell(value: unknown): string {
@@ -100,7 +71,6 @@ export function parseRowsToParticipants(rows: unknown[][]): SheetParseResult {
 
   let nameCol = 0;
   let noteCol = -1;
-  let wishlistCol = -1;
   let startRow = 0;
 
   const firstRow = rows[0].map((c) => normalizeHeader(normalizeCell(c)));
@@ -114,25 +84,14 @@ export function parseRowsToParticipants(rows: unknown[][]): SheetParseResult {
       h.includes("ملاحظ") ||
       h.includes("department")
   );
-  const detectedWishlistCol = firstRow.findIndex(
-    (h) =>
-      WISHLIST_HEADERS.has(h) ||
-      h.includes("تلميح") ||
-      h.includes("هدي") ||
-      h.includes("wish") ||
-      h.includes("gift")
-  );
 
-  if (detectedNameCol !== -1 || detectedNoteCol !== -1 || detectedWishlistCol !== -1) {
+  if (detectedNameCol !== -1 || detectedNoteCol !== -1) {
     nameCol = detectedNameCol !== -1 ? detectedNameCol : 0;
     noteCol = detectedNoteCol;
-    wishlistCol = detectedWishlistCol;
     startRow = 1;
   } else {
-    // Headerless table: Col 0 = Name, Col 1 = optional note, Col 2 = optional wishlist
     const maxCols = Math.max(...rows.slice(0, 10).map((r) => r.length));
     if (maxCols >= 2) noteCol = 1;
-    if (maxCols >= 3) wishlistCol = 2;
   }
 
   const seen = new Set<string>();
@@ -161,13 +120,10 @@ export function parseRowsToParticipants(rows: unknown[][]): SheetParseResult {
     seen.add(key);
 
     const note = noteCol >= 0 ? normalizeCell(row[noteCol]).slice(0, 140) : "";
-    const wishlist =
-      wishlistCol >= 0 ? normalizeCell(row[wishlistCol]).slice(0, 400) : "";
 
     participants.push({
       displayName: displayName.slice(0, 80),
       note,
-      wishlist,
     });
   }
 
@@ -189,46 +145,30 @@ export function parseWorkbookBuffer(buffer: ArrayBuffer): SheetParseResult {
   return parseRowsToParticipants(rows);
 }
 
-export function parseCsvOrPlainText(rawText: string): SheetParseResult {
-  const trimmed = rawText.replace(/^\uFEFF/, "").trim();
-  if (!trimmed) {
-    return { participants: [], duplicatesRemoved: 0, emptyRowsSkipped: 0 };
-  }
-  // Use SheetJS CSV parser to handle quoted commas properly
-  const workbook = XLSX.read(trimmed, { type: "string" });
-  const sheet = workbook.Sheets[workbook.SheetNames[0]];
-  const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
-    header: 1,
-    defval: "",
-    blankrows: false,
-  });
-  return parseRowsToParticipants(rows);
-}
-
 export function buildSampleWorkbookBuffer(lang: "ar" | "en" = "ar"): Uint8Array {
   const data =
     lang === "ar"
       ? [
-          ["الاسم", "القسم", "تلميحات الهدية"],
-          ["محمد مندي", "الهندسة", "قهوة مختصة أو مج حراري"],
-          ["سارة أحمد", "التصميم", "كتب أو شموع معطرة"],
-          ["أحمد طارق", "التسويق", "سماعة أو نوت بوك جلد"],
-          ["مريم خالد", "الموارد البشرية", "شوكولاتة دارك أو نباتات مكتبية"],
-          ["كريم محمود", "تطوير الأعمال", "ميدالية مميزة أو عطر خفيف"],
-          ["نور حسين", "خدمة العملاء", "أدوات رسم أو إكسسوارات شتوية"],
+          ["الاسم", "القسم"],
+          ["محمد مندي", "الهندسة"],
+          ["سارة أحمد", "التصميم"],
+          ["أحمد طارق", "التسويق"],
+          ["مريم خالد", "الموارد البشرية"],
+          ["كريم محمود", "تطوير الأعمال"],
+          ["نور حسين", "خدمة العملاء"],
         ]
       : [
-          ["Name", "Department", "Wishlist"],
-          ["Mohamed Mondy", "Engineering", "Specialty coffee or insulated mug"],
-          ["Sara Ahmed", "Design", "Art books or scented candles"],
-          ["Ahmed Tarek", "Marketing", "Leather notebook or desk gadget"],
-          ["Mariam Khaled", "People Ops", "Dark chocolate or mini succulent"],
-          ["Karim Mahmoud", "Growth", "Cozy scarf or board game"],
-          ["Nour Hussein", "Support", "Sketchbook or winter accessories"],
+          ["Name", "Department"],
+          ["Mohamed Mondy", "Engineering"],
+          ["Sara Ahmed", "Design"],
+          ["Ahmed Tarek", "Marketing"],
+          ["Mariam Khaled", "People Ops"],
+          ["Karim Mahmoud", "Growth"],
+          ["Nour Hussein", "Support"],
         ];
 
   const ws = XLSX.utils.aoa_to_sheet(data);
-  ws["!cols"] = [{ wch: 22 }, { wch: 18 }, { wch: 36 }];
+  ws["!cols"] = [{ wch: 22 }, { wch: 18 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Secret Santa");
   return new Uint8Array(
@@ -248,21 +188,15 @@ export function buildCredentialsWorkbookBuffer(
 ): Uint8Array {
   const header =
     lang === "ar"
-      ? ["الاسم", "القسم / ملاحظة", "اسم المستخدم", "كلمة المرور", "رابط الدخول"]
-      : ["Name", "Department / Note", "Username", "Password", "Login URL"];
+      ? ["الاسم", "القسم", "اسم المستخدم", "كلمة المرور", "رابط الدخول"]
+      : ["Name", "Department", "Username", "Password", "Login URL"];
 
   const aoa = [
     header,
     ...rows.map((r) => [r.displayName, r.note, r.username, r.password, r.loginUrl]),
   ];
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws["!cols"] = [
-    { wch: 24 },
-    { wch: 18 },
-    { wch: 18 },
-    { wch: 16 },
-    { wch: 36 },
-  ];
+  ws["!cols"] = [{ wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 36 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Credentials");
   return new Uint8Array(

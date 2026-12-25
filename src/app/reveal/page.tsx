@@ -1,21 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import {
-  Calendar,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  Gift,
-  Heart,
-  LogOut,
-  Save,
-  Sparkles,
-  Tag,
-  Wallet,
-} from "lucide-react";
+import { Calendar, LogOut, RotateCcw, Sparkles, Tag, Wallet } from "lucide-react";
 import { useLanguage } from "@/components/LanguageContext";
 import { playHolidayChime } from "@/lib/holiday-chime";
 
@@ -24,7 +12,6 @@ interface MeResponse {
     id: string;
     displayName: string;
     note: string;
-    wishlist: string;
     username: string;
     hasRevealed: boolean;
     revealedAt: string | null;
@@ -40,21 +27,24 @@ interface MeResponse {
   recipient: {
     displayName: string;
     note: string;
-    wishlist: string;
   };
 }
 
 export default function RevealPage() {
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const [data, setData] = useState<MeResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isUnsealed, setIsUnsealed] = useState(false);
+  const [scratchedPct, setScratchedPct] = useState(0);
+  const [isCleared, setIsCleared] = useState(false);
 
-  const [myWishlist, setMyWishlist] = useState("");
-  const [savingWishlist, setSavingWishlist] = useState(false);
-  const [wishlistMessage, setWishlistMessage] = useState<string | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const cardInnerRef = useRef<HTMLDivElement | null>(null);
+  const isDrawingRef = useRef(false);
+  const lastPosRef = useRef({ x: 0, y: 0 });
+  const strokeCountRef = useRef(0);
+  const clearedRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -67,7 +57,6 @@ export default function RevealPage() {
         const json = (await res.json()) as MeResponse;
         if (mounted) {
           setData(json);
-          setMyWishlist(json.participant.wishlist || "");
           setLoading(false);
         }
       })
@@ -80,41 +69,146 @@ export default function RevealPage() {
     };
   }, [router]);
 
-  const handleOpenEnvelope = async () => {
-    playHolidayChime();
-    setIsUnsealed(true);
-    if (data && !data.participant.hasRevealed) {
-      try {
-        await fetch("/api/me/reveal", { method: "POST" });
-        setData((prev) =>
-          prev
-            ? {
-                ...prev,
-                participant: { ...prev.participant, hasRevealed: true },
-              }
-            : prev
-        );
-      } catch {
-        // ignore non-critical tracking failure
-      }
-    }
-  };
+  const paintFoil = useCallback(() => {
+    const canvas = canvasRef.current;
+    const container = cardInnerRef.current;
+    if (!canvas || !container) return;
 
-  const handleSaveWishlist = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSavingWishlist(true);
-    setWishlistMessage(null);
-    try {
-      const res = await fetch("/api/me/wishlist", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wishlist: myWishlist }),
-      });
-      if (res.ok) {
-        setWishlistMessage(t.wishlistSaved);
-      }
-    } finally {
-      setSavingWishlist(false);
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(280, Math.round(rect.width));
+    const h = Math.max(360, Math.round(rect.height));
+
+    canvas.width = w;
+    canvas.height = h;
+    clearedRef.current = false;
+    isDrawingRef.current = false;
+    strokeCountRef.current = 0;
+    setIsCleared(false);
+    setScratchedPct(0);
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+
+    ctx.globalCompositeOperation = "source-over";
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, "#d7ab54");
+    grad.addColorStop(0.32, "#f2d68d");
+    grad.addColorStop(0.58, "#c29138");
+    grad.addColorStop(0.84, "#e8c46e");
+    grad.addColorStop(1, "#a67827");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.strokeStyle = "rgba(255, 248, 224, 0.22)";
+    ctx.lineWidth = 14;
+    for (let x = -h; x < w + h; x += 48) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + h, h);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = "rgba(127, 20, 36, 0.42)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(16, 16, w - 32, h - 32);
+
+    ctx.strokeStyle = "rgba(255, 250, 232, 0.5)";
+    ctx.setLineDash([6, 6]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(24, 24, w - 48, h - 48);
+    ctx.setLineDash([]);
+
+    const cx = w / 2;
+    const cy = h / 2 - 42;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 38, 0, Math.PI * 2);
+    ctx.fillStyle = "#8e172a";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#f7dfa2";
+    ctx.stroke();
+
+    ctx.fillStyle = "#fce7ad";
+    ctx.font = "30px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("🎁", cx, cy + 2);
+
+    ctx.fillStyle = "#3f1c0b";
+    ctx.font = `700 30px ${lang === "ar" ? "Cairo, sans-serif" : "'Playfair Display', serif"}`;
+    ctx.fillText(lang === "ar" ? "اخربش هنا" : "SCRATCH HERE", cx, h / 2 + 28);
+
+    ctx.fillStyle = "#5c2b12";
+    ctx.font = `600 16px ${lang === "ar" ? "Cairo, sans-serif" : "'Plus Jakarta Sans', sans-serif"}`;
+    ctx.fillText(
+      lang === "ar" ? "لمعرفة هتجيـب هدية لمين 🎄" : "to reveal your Secret Santa match 🎄",
+      cx,
+      h / 2 + 64
+    );
+  }, [lang]);
+
+  useEffect(() => {
+    if (!loading && data) {
+      const id = requestAnimationFrame(() => paintFoil());
+      return () => cancelAnimationFrame(id);
+    }
+  }, [loading, data, paintFoil]);
+
+  const markRevealed = useCallback(() => {
+    if (clearedRef.current) return;
+    clearedRef.current = true;
+    setIsCleared(true);
+    setScratchedPct(100);
+    playHolidayChime();
+    fetch("/api/me/reveal", { method: "POST" }).catch(() => {});
+  }, []);
+
+  const checkProgress = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || clearedRef.current) return;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let cleared = 0;
+    let total = 0;
+    for (let i = 3; i < pixels.length; i += 48) {
+      total++;
+      if (pixels[i] < 40) cleared++;
+    }
+    const pct = total ? Math.round((cleared / total) * 100) : 0;
+    setScratchedPct(Math.min(100, pct));
+    if (pct >= 42) markRevealed();
+  }, [markRevealed]);
+
+  const scratchAt = (clientX: number, clientY: number, isStart: boolean) => {
+    const canvas = canvasRef.current;
+    if (!canvas || clearedRef.current) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * canvas.width;
+    const y = ((clientY - rect.top) / rect.height) * canvas.height;
+
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return;
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 44;
+
+    ctx.beginPath();
+    if (isStart) {
+      ctx.arc(x, y, 22, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(lastPosRef.current.x, lastPosRef.current.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    lastPosRef.current = { x, y };
+    strokeCountRef.current += 1;
+    if (strokeCountRef.current % 6 === 0) {
+      checkProgress();
     }
   };
 
@@ -125,7 +219,7 @@ export default function RevealPage() {
 
   if (loading || !data) {
     return (
-      <div className="reveal-layout">
+      <div className="scratch-stage">
         <div className="evergreen-panel" style={{ textAlign: "center", padding: 48 }}>
           <Sparkles size={28} style={{ color: "var(--gold-300)", marginBottom: 12 }} />
           <p style={{ margin: 0, color: "var(--ink-light-muted)" }}>{t.loggingIn}</p>
@@ -135,115 +229,32 @@ export default function RevealPage() {
   }
 
   return (
-    <section className="reveal-layout">
+    <section className="scratch-stage">
       <div className="reveal-topbar">
-        <div>
-          <p
-            style={{
-              margin: "0 0 4px",
-              fontSize: "0.88rem",
-              color: "var(--gold-300)",
-              fontWeight: 700,
-            }}
-          >
+        <div style={{ textAlign: "start" }}>
+          <p style={{ margin: "0 0 4px", fontSize: "0.88rem", color: "var(--gold-300)", fontWeight: 700 }}>
             {data.event.title}
           </p>
-          <h1 className="section-title" style={{ fontSize: "clamp(1.6rem, 3vw, 2.2rem)" }}>
+          <h1 className="section-title" style={{ fontSize: "clamp(1.5rem, 3vw, 2rem)" }}>
             {t.welcomeGreeting} {data.participant.displayName}
           </h1>
         </div>
 
-        <button
-          type="button"
-          id="participant-logout-btn"
-          className="btn btn-pine btn-sm"
-          onClick={handleLogout}
-        >
+        <button type="button" id="participant-logout-btn" className="btn btn-pine btn-sm" onClick={handleLogout}>
           <LogOut size={15} />
           <span>{t.logoutBtn}</span>
         </button>
       </div>
 
-      <div className="envelope-stage">
-        {!isUnsealed ? (
-          <div className="sealed-envelope-card">
-            <svg
-              className="envelope-flap-lines"
-              viewBox="0 0 800 160"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M 0 0 L 400 135 L 800 0"
-                fill="none"
-                stroke="#f0d494"
-                strokeWidth="2"
-              />
-            </svg>
-
-            <p
-              style={{
-                margin: 0,
-                fontSize: "0.9rem",
-                fontWeight: 700,
-                color: "var(--gold-300)",
-                letterSpacing: "0.04em",
-              }}
-            >
-              {t.envelopeSealedLabel}
-            </p>
-
-            <button
-              type="button"
-              id="break-wax-seal-btn"
-              className="wax-seal-btn"
-              onClick={handleOpenEnvelope}
-              aria-label={t.openEnvelopeBtn}
-            >
-              <Gift size={42} strokeWidth={1.8} />
-            </button>
-
-            <h2
-              style={{
-                margin: "0 0 10px",
-                fontFamily: "var(--font-display)",
-                fontSize: "clamp(1.5rem, 3vw, 2rem)",
-                color: "#fff8ec",
-              }}
-            >
-              {t.openEnvelopeBtn}
-            </h2>
-            <p
-              style={{
-                margin: "0 auto 24px",
-                maxWidth: "46ch",
-                color: "rgba(255, 248, 236, 0.82)",
-                fontSize: "0.96rem",
-                lineHeight: 1.6,
-              }}
-            >
-              {t.envelopeTapHint}
-            </p>
-
-            <button
-              type="button"
-              className="btn btn-gold"
-              onClick={handleOpenEnvelope}
-            >
-              <Sparkles size={18} />
-              <span>{t.openEnvelopeBtn}</span>
-            </button>
-          </div>
-        ) : (
-          <div className="parchment-card revealed-letter">
-            <div className="parchment-ribbon" aria-hidden="true" />
-
-            <div className="gift-vignette-wrap">
+      <div className="scratch-card-outer">
+        <div ref={cardInnerRef} className="scratch-card-inner">
+          <div className="scratch-reveal-content">
+            <div className="gift-vignette-wrap" style={{ width: 136, height: 136, marginBottom: 12 }}>
               <Image
                 src="/images/gift-emblem.jpg"
-                alt="Festive holiday gift box with crimson ribbon and holly leaves"
-                width={316}
-                height={316}
+                alt="Festive holiday gift box"
+                width={272}
+                height={272}
               />
             </div>
 
@@ -259,23 +270,7 @@ export default function RevealPage() {
               </div>
             )}
 
-            <div className="divider-ornament" aria-hidden="true">
-              <Sparkles size={16} />
-            </div>
-
-            <div className="recipient-wishlist-box">
-              <p className="recipient-wishlist-title">
-                <Heart size={16} />
-                <span>{t.recipientWishlistTitle}</span>
-              </p>
-              <p className="recipient-wishlist-text">
-                {data.recipient.wishlist
-                  ? data.recipient.wishlist
-                  : t.recipientNoWishlist}
-              </p>
-            </div>
-
-            {(data.event.budget || data.event.exchangeDate || data.event.description) && (
+            {(data.event.budget || data.event.exchangeDate) && (
               <div className="event-meta-strip">
                 {data.event.budget && (
                   <div className="meta-pill">
@@ -295,91 +290,59 @@ export default function RevealPage() {
             )}
 
             {data.event.description && (
-              <p
-                style={{
-                  margin: "16px auto 0",
-                  maxWidth: "54ch",
-                  fontSize: "0.9rem",
-                  color: "var(--ink-dark-muted)",
-                  lineHeight: 1.6,
-                }}
-              >
-                <strong>{t.eventNotesLabel}: </strong>
+              <p style={{ margin: "14px auto 0", maxWidth: "44ch", fontSize: "0.88rem", color: "var(--ink-dark-muted)", lineHeight: 1.55 }}>
                 {data.event.description}
               </p>
             )}
-
-            <div style={{ marginTop: 24 }}>
-              <button
-                type="button"
-                id="hide-revealed-name-btn"
-                className="btn btn-outline-dark btn-sm"
-                onClick={() => setIsUnsealed(false)}
-              >
-                <EyeOff size={15} />
-                <span>{t.hideNameBtn}</span>
-              </button>
-            </div>
           </div>
-        )}
+
+          <canvas
+            ref={canvasRef}
+            id="scratch-canvas"
+            className={`scratch-canvas ${isCleared ? "cleared" : ""}`}
+            onPointerDown={(e) => {
+              if (clearedRef.current) return;
+              e.preventDefault();
+              e.currentTarget.setPointerCapture(e.pointerId);
+              isDrawingRef.current = true;
+              scratchAt(e.clientX, e.clientY, true);
+            }}
+            onPointerMove={(e) => {
+              if (!isDrawingRef.current || clearedRef.current) return;
+              e.preventDefault();
+              scratchAt(e.clientX, e.clientY, false);
+            }}
+            onPointerUp={() => {
+              if (!isDrawingRef.current) return;
+              isDrawingRef.current = false;
+              checkProgress();
+            }}
+            onPointerCancel={() => {
+              isDrawingRef.current = false;
+            }}
+          />
+        </div>
       </div>
 
-      {/* Personal Wishlist Card (shown privately only to whoever drew this user) */}
-      <div className="evergreen-panel dark-surface">
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-          <Eye size={18} style={{ color: "var(--gold-300)" }} />
-          <h2
-            style={{
-              margin: 0,
-              fontFamily: "var(--font-display)",
-              fontSize: "1.45rem",
-              color: "var(--ink-light)",
-            }}
-          >
-            {t.myWishlistTitle}
-          </h2>
-        </div>
-        <p
-          style={{
-            margin: "0 0 18px",
-            fontSize: "0.92rem",
-            color: "var(--ink-light-muted)",
-            lineHeight: 1.65,
-          }}
-        >
-          {t.myWishlistSubtitle}
-        </p>
-
-        <form className="form-stack" onSubmit={handleSaveWishlist}>
-          <textarea
-            id="my-wishlist-textarea"
-            className="field-textarea"
-            rows={3}
-            maxLength={400}
-            placeholder={t.myWishlistPlaceholder}
-            value={myWishlist}
-            onChange={(e) => setMyWishlist(e.target.value)}
-          />
-
-          {wishlistMessage && (
-            <div className="alert-banner alert-success" role="status">
-              <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
-              <span>{wishlistMessage}</span>
-            </div>
-          )}
-
-          <div>
-            <button
-              type="submit"
-              id="save-wishlist-btn"
-              className="btn btn-gold"
-              disabled={savingWishlist}
-            >
-              <Save size={16} />
-              <span>{savingWishlist ? t.savingWishlist : t.saveWishlistBtn}</span>
+      <div className="scratch-hint-bar">
+        <span>
+          {isCleared
+            ? lang === "ar"
+              ? "مفاجأة سعيدة! 🎄 تم كشف اسم صاحب هديتك."
+              : "Merry Christmas! 🎄 Your match is revealed."
+            : lang === "ar"
+            ? "اخربش الكارت الذهبي بإصبعك أو بالماوس لتعرف مين معاك!"
+            : "Scratch the golden foil with your finger or mouse to reveal your match!"}
+        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span className="scratch-progress-pill">{scratchedPct}%</span>
+          {isCleared && (
+            <button type="button" className="btn btn-pine btn-sm" onClick={paintFoil}>
+              <RotateCcw size={14} />
+              <span>{lang === "ar" ? "إعادة تغطية الكارت" : "Cover Again"}</span>
             </button>
-          </div>
-        </form>
+          )}
+        </div>
       </div>
     </section>
   );

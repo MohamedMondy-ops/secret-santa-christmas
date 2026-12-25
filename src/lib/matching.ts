@@ -5,20 +5,27 @@ export interface MatchPair<T> {
   recipient: T;
 }
 
+function shuffle<T>(items: T[]): T[] {
+  const arr = items.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
 /**
- * Generates a cryptographically random Secret Santa assignment.
- *
- * - Every participant gives to exactly one other participant.
- * - Every participant receives from exactly one other participant.
- * - No participant is ever assigned to themselves.
- * - When `preventMutualPairs` is true (default), uses Sattolo's algorithm
- *   to create a single random cycle, preventing mutual A <-> B pairs (for n >= 3).
- * - When `preventMutualPairs` is false, samples a uniformly random derangement
- *   via CSPRNG Fisher-Yates rejection sampling.
+ * Generates a cryptographically random Secret Santa assignment supporting
+ * optional manual pins from the Admin (pinnedByIndex: giverIdx -> recipientIdx).
  */
 export function createSecretSantaMatching<T extends { id: string }>(
   participants: T[],
-  options: { preventMutualPairs?: boolean } = {}
+  options: {
+    preventMutualPairs?: boolean;
+    pinnedByIndex?: Record<number, number>;
+  } = {}
 ): MatchPair<T>[] {
   const n = participants.length;
   if (n < 3) {
@@ -26,79 +33,130 @@ export function createSecretSantaMatching<T extends { id: string }>(
   }
 
   const preventMutualPairs = options.preventMutualPairs ?? true;
+  const pinnedByIndex = options.pinnedByIndex ?? {};
 
-  // Build permutation indices perm[i] = index of recipient for participant i
-  let perm: number[] = [];
+  const perm = new Array<number>(n).fill(-1);
+  const usedRecipients = new Set<number>();
 
-  if (preventMutualPairs) {
-    perm = sattoloCycle(n);
-  } else {
-    perm = randomDerangement(n);
+  for (const [gKey, rVal] of Object.entries(pinnedByIndex)) {
+    const g = Number(gKey);
+    const r = Number(rVal);
+    if (!Number.isInteger(g) || !Number.isInteger(r) || g < 0 || g >= n || r < 0 || r >= n) {
+      continue;
+    }
+    if (g === r) {
+      throw new Error("A participant cannot be paired with themselves.");
+    }
+    if (usedRecipients.has(r)) {
+      throw new Error("Duplicate recipient selected in manual pairings.");
+    }
+    perm[g] = r;
+    usedRecipients.add(r);
   }
 
-  // Strictly verify all mathematical invariants before returning
+  const freeGivers: number[] = [];
+  const freeRecipients: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (perm[i] === -1) freeGivers.push(i);
+    if (!usedRecipients.has(i)) freeRecipients.push(i);
+  }
+
+  let finalPerm: number[] | null = null;
+
+  if (freeGivers.length === 0) {
+    finalPerm = perm;
+  } else if (freeGivers.length === 1 && freeGivers[0] === freeRecipients[0]) {
+    throw new Error("Manual pairings leave one participant matched with themselves.");
+  } else if (freeGivers.length === n && preventMutualPairs) {
+    finalPerm = sattoloCycle(n);
+  } else {
+    const isNoMutual = (cand: number[]) => {
+      for (let i = 0; i < n; i++) {
+        const pinnedA = pinnedByIndex[i] !== undefined;
+        const r = cand[i];
+        const pinnedB = pinnedByIndex[r] !== undefined;
+        if (!pinnedA && !pinnedB && cand[r] === i) return false;
+      }
+      return true;
+    };
+
+    for (let attempt = 0; attempt < 400; attempt++) {
+      const shuffled = shuffle(freeRecipients);
+      let ok = true;
+      for (let k = 0; k < freeGivers.length; k++) {
+        if (freeGivers[k] === shuffled[k]) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+
+      const cand = perm.slice();
+      for (let k = 0; k < freeGivers.length; k++) {
+        cand[freeGivers[k]] = shuffled[k];
+      }
+      if (preventMutualPairs && attempt < 300 && !isNoMutual(cand)) {
+        continue;
+      }
+      finalPerm = cand;
+      break;
+    }
+
+    if (!finalPerm) {
+      const cand = perm.slice();
+      const used = new Set(usedRecipients);
+      const remSet = new Set(freeRecipients);
+      const ordered = freeGivers.slice().sort((a, b) => (remSet.has(a) ? 0 : 1) - (remSet.has(b) ? 0 : 1));
+
+      const backtrack = (idx: number): boolean => {
+        if (idx === ordered.length) return true;
+        const g = ordered[idx];
+        for (const r of shuffle(freeRecipients.filter((x) => !used.has(x) && x !== g))) {
+          cand[g] = r;
+          used.add(r);
+          if (backtrack(idx + 1)) return true;
+          used.delete(r);
+          cand[g] = -1;
+        }
+        return false;
+      };
+
+      if (backtrack(0)) {
+        finalPerm = cand;
+      }
+    }
+  }
+
+  if (!finalPerm) {
+    throw new Error("Could not find a valid pairing with the current manual overrides.");
+  }
+
   const seenRecipients = new Set<number>();
   for (let i = 0; i < n; i++) {
-    const r = perm[i];
-    if (r === i) {
-      throw new Error("Invariant violation: self-match detected.");
-    }
-    if (seenRecipients.has(r)) {
-      throw new Error("Invariant violation: duplicate recipient detected.");
+    const r = finalPerm[i];
+    if (r === i || seenRecipients.has(r)) {
+      throw new Error("Invariant violation in Secret Santa matching.");
     }
     seenRecipients.add(r);
-    if (preventMutualPairs && perm[r] === i) {
-      throw new Error("Invariant violation: mutual 2-cycle detected.");
-    }
   }
 
   return participants.map((giver, idx) => ({
     giver,
-    recipient: participants[perm[idx]],
+    recipient: participants[finalPerm![idx]],
   }));
 }
 
-/**
- * Sattolo's algorithm using crypto.randomInt produces a uniformly random
- * cyclic permutation of length n (single cycle -> no fixed points and no 2-cycles for n >= 3).
- */
 function sattoloCycle(n: number): number[] {
   const order = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
-    const j = crypto.randomInt(0, i); // strictly < i
+    const j = crypto.randomInt(0, i);
     const tmp = order[i];
     order[i] = order[j];
     order[j] = tmp;
   }
-  // Convert cyclic ordering into mapping perm[i] = recipient index
   const perm = new Array<number>(n);
   for (let i = 0; i < n; i++) {
     perm[order[i]] = order[(i + 1) % n];
   }
   return perm;
-}
-
-/**
- * Uniformly random derangement via CSPRNG Fisher-Yates rejection sampling.
- * Expected iterations ~ e (2.718). Falls back to Sattolo after 256 retries.
- */
-function randomDerangement(n: number): number[] {
-  for (let attempt = 0; attempt < 256; attempt++) {
-    const arr = Array.from({ length: n }, (_, i) => i);
-    for (let i = n - 1; i > 0; i--) {
-      const j = crypto.randomInt(0, i + 1);
-      const tmp = arr[i];
-      arr[i] = arr[j];
-      arr[j] = tmp;
-    }
-    let valid = true;
-    for (let i = 0; i < n; i++) {
-      if (arr[i] === i) {
-        valid = false;
-        break;
-      }
-    }
-    if (valid) return arr;
-  }
-  return sattoloCycle(n);
 }

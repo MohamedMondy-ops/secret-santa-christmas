@@ -11,12 +11,11 @@ import {
   Download,
   FileSpreadsheet,
   KeyRound,
-  Link2,
   LogOut,
   MessageCircle,
   Plus,
   RefreshCw,
-  ShieldCheck,
+  Save,
   Sparkles,
   Trash2,
   Upload,
@@ -27,7 +26,6 @@ import {
   buildCredentialsWorkbookBuffer,
   buildSampleWorkbookBuffer,
   ParsedParticipant,
-  parseCsvOrPlainText,
   parseWorkbookBuffer,
 } from "@/lib/sheet-parser";
 
@@ -37,6 +35,11 @@ interface GeneratedCredential {
   note: string;
   username: string;
   password: string;
+}
+
+interface AssignmentPair {
+  giverId: string;
+  recipientId: string;
 }
 
 interface CreatedDrawResponse {
@@ -52,6 +55,7 @@ interface CreatedDrawResponse {
     createdAt: string;
   };
   credentials: GeneratedCredential[];
+  assignments: AssignmentPair[];
 }
 
 interface AdminEventSummary {
@@ -77,9 +81,10 @@ interface AdminEventSummary {
     hasRevealed: boolean;
     revealedAt: string | null;
   }>;
+  assignments: AssignmentPair[];
 }
 
-const DRAFT_KEY = "ss_next_draft_participants_v1";
+const DRAFT_KEY = "ss_next_draft_participants_v2";
 
 function loadDraftParticipants(): ParsedParticipant[] {
   if (typeof window === "undefined") return [];
@@ -98,10 +103,10 @@ export default function OrganizerPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [activeTab, setActiveTab] = useState<"create" | "manage">("create");
-  const [inputMode, setInputMode] = useState<"excel" | "form" | "paste">("excel");
+  const [inputMode, setInputMode] = useState<"excel" | "form">("excel");
   const [storageMode, setStorageMode] = useState<"supabase" | "local" | null>(null);
 
-  // Create Draw Form State
+  // Create Draw State
   const [eventTitle, setEventTitle] = useState("");
   const [budget, setBudget] = useState("");
   const [exchangeDate, setExchangeDate] = useState("");
@@ -112,26 +117,19 @@ export default function OrganizerPage() {
   const [participants, setParticipants] = useState<ParsedParticipant[]>(() =>
     loadDraftParticipants()
   );
+  const [pinnedPairs, setPinnedPairs] = useState<Record<number, number>>({});
+
   const [isDragging, setIsDragging] = useState(false);
   const [sheetInfoMsg, setSheetInfoMsg] = useState<string | null>(null);
-  const [googleUrl, setGoogleUrl] = useState("");
-  const [importingGoogle, setImportingGoogle] = useState(false);
-  const [manualText, setManualText] = useState("");
   const [newRowName, setNewRowName] = useState("");
   const [newRowNote, setNewRowNote] = useState("");
-  const [newRowWishlist, setNewRowWishlist] = useState("");
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(participants));
-    } catch {
-      // ignore
-    }
-  }, [participants]);
 
   const [submitting, setSubmitting] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
   const [drawResult, setDrawResult] = useState<CreatedDrawResponse | null>(null);
+  const [liveAssignmentDraft, setLiveAssignmentDraft] = useState<Record<string, string>>({});
+  const [savingPairs, setSavingPairs] = useState(false);
+  const [pairsSavedToast, setPairsSavedToast] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Manage Existing Event State
@@ -148,6 +146,14 @@ export default function OrganizerPage() {
   const [resettingId, setResettingId] = useState<string | null>(null);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(participants));
+    } catch {
+      // ignore
+    }
+  }, [participants]);
+
+  useEffect(() => {
     fetch("/api/health")
       .then((r) => r.json())
       .then((d) => {
@@ -162,7 +168,8 @@ export default function OrganizerPage() {
         if (res.ok) {
           const payload = await res.json();
           if (payload?.authenticated && payload?.summary) {
-            setAdminSummary(payload.summary as AdminEventSummary);
+            const summary = payload.summary as AdminEventSummary;
+            setAdminSummary(summary);
           }
         }
       })
@@ -186,15 +193,15 @@ export default function OrganizerPage() {
         seen.add(key);
         next.push(item);
       }
-      const msg =
+      setSheetInfoMsg(
         lang === "ar"
-          ? `تمت إضافة ${incoming.length} اسم من الشيت${
+          ? `تمت إضافة ${incoming.length} اسم${
               skipped > 0 ? ` (تم استبعاد ${skipped} مكرر)` : ""
             }.`
           : `Imported ${incoming.length} names${
               skipped > 0 ? ` (${skipped} duplicates skipped)` : ""
-            }.`;
-      setSheetInfoMsg(msg);
+            }.`
+      );
       return next;
     });
   };
@@ -209,7 +216,7 @@ export default function OrganizerPage() {
         setCreateError(
           lang === "ar"
             ? "لم يتم العثور على أسماء داخل الملف. تأكد أن العمود الأول يحتوي على الأسماء."
-            : "No names found in that file. Make sure the first column contains names."
+            : "No names found in that file."
         );
         return;
       }
@@ -237,70 +244,89 @@ export default function OrganizerPage() {
     URL.revokeObjectURL(url);
   };
 
-  const handleGoogleImport = async () => {
-    if (!googleUrl.trim()) return;
-    setCreateError(null);
-    setSheetInfoMsg(null);
-    setImportingGoogle(true);
-    try {
-      const res = await fetch("/api/import-sheet", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: googleUrl.trim() }),
-      });
-      const payload = await res.json();
-      if (!res.ok) {
-        setCreateError(payload?.error || "Failed to import Google Sheet.");
-        return;
-      }
-      if (!payload.participants?.length) {
-        setCreateError(
-          lang === "ar"
-            ? "الشيت فارغ أو لا يحتوي على أسماء."
-            : "No names found in that Google Sheet."
-        );
-        return;
-      }
-      mergeParticipants(payload.participants, payload.duplicatesRemoved);
-      setGoogleUrl("");
-    } catch {
-      setCreateError(
-        lang === "ar"
-          ? "تعذّر الاتصال برابط Google Sheets."
-          : "Unable to fetch that Google Sheets link."
-      );
-    } finally {
-      setImportingGoogle(false);
-    }
-  };
-
-  const handleAddManualPaste = () => {
-    if (!manualText.trim()) return;
-    setCreateError(null);
-    const result = parseCsvOrPlainText(manualText);
-    if (result.participants.length > 0) {
-      mergeParticipants(result.participants, result.duplicatesRemoved);
-      setManualText("");
-    }
-  };
-
   const handleAddSingleRow = () => {
     const cleanName = newRowName.trim();
     if (!cleanName) return;
-    mergeParticipants([
-      {
-        displayName: cleanName,
-        note: newRowNote.trim(),
-        wishlist: newRowWishlist.trim(),
-      },
-    ]);
+    mergeParticipants([{ displayName: cleanName, note: newRowNote.trim() }]);
     setNewRowName("");
     setNewRowNote("");
-    setNewRowWishlist("");
   };
 
   const handleRemoveParticipant = (idx: number) => {
     setParticipants((prev) => prev.filter((_, i) => i !== idx));
+    setPinnedPairs({});
+  };
+
+  const handlePinChange = (giverIdx: number, valStr: string) => {
+    setPinnedPairs((prev) => {
+      const next = { ...prev };
+      if (valStr === "") {
+        delete next[giverIdx];
+        return next;
+      }
+      const target = Number(valStr);
+      const previousRecipient = next[giverIdx];
+      const conflictKey = Object.keys(next).find(
+        (k) => Number(k) !== giverIdx && next[Number(k)] === target
+      );
+      next[giverIdx] = target;
+      if (conflictKey !== undefined) {
+        const cg = Number(conflictKey);
+        if (previousRecipient !== undefined && previousRecipient !== cg) {
+          next[cg] = previousRecipient;
+        } else {
+          delete next[cg];
+        }
+      }
+      return next;
+    });
+  };
+
+  const handleLiveAssignmentChange = (giverId: string, newRecipientId: string) => {
+    setLiveAssignmentDraft((prev) => {
+      const next = { ...prev };
+      const oldRecipient = next[giverId];
+      const conflictGiver = Object.keys(next).find(
+        (g) => g !== giverId && next[g] === newRecipientId
+      );
+      next[giverId] = newRecipientId;
+      if (conflictGiver && oldRecipient && oldRecipient !== conflictGiver) {
+        next[conflictGiver] = oldRecipient;
+      }
+      return next;
+    });
+  };
+
+  const handleSaveLiveAssignments = async () => {
+    const entries = Object.entries(liveAssignmentDraft).map(([giverId, recipientId]) => ({
+      giverId,
+      recipientId,
+    }));
+    if (!entries.length) return;
+    setSavingPairs(true);
+    setCreateError(null);
+    try {
+      const res = await fetch("/api/admin/assignments", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ assignments: entries }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        setCreateError(payload?.error || "Could not update assignments.");
+        return;
+      }
+      if (drawResult) {
+        setDrawResult({ ...drawResult, assignments: payload.assignments });
+      }
+      if (adminSummary) {
+        setAdminSummary({ ...adminSummary, assignments: payload.assignments });
+      }
+      setPairsSavedToast(true);
+      setTimeout(() => setPairsSavedToast(false), 3500);
+    } finally {
+      setSavingPairs(false);
+    }
   };
 
   const handleCreateDraw = async (e: React.FormEvent) => {
@@ -318,12 +344,15 @@ export default function OrganizerPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: eventTitle.trim() || (lang === "ar" ? "سكرت سنتا الكريسمس" : "Christmas Secret Santa"),
+          title:
+            eventTitle.trim() ||
+            (lang === "ar" ? "سكرت سنتا الكريسمس" : "Christmas Secret Santa"),
           description,
           budget,
           exchangeDate: exchangeDate || null,
           adminPin,
           preventMutualPairs,
+          pinnedByIndex: pinnedPairs,
           participants,
         }),
       });
@@ -334,11 +363,22 @@ export default function OrganizerPage() {
         return;
       }
 
-      setDrawResult(payload as CreatedDrawResponse);
-      // Also refresh admin summary in background since session cookie is set
-      fetch("/api/admin/event", { cache: "no-store" })
+      const created = payload as CreatedDrawResponse;
+      setDrawResult(created);
+      const map: Record<string, string> = {};
+      created.assignments.forEach((a) => {
+        map[a.giverId] = a.recipientId;
+      });
+      setLiveAssignmentDraft(map);
+
+      fetch("/api/admin/event?soft=1", { cache: "no-store" })
         .then(async (r) => {
-          if (r.ok) setAdminSummary((await r.json()) as AdminEventSummary);
+          if (r.ok) {
+            const p = await r.json();
+            if (p?.authenticated && p?.summary) {
+              setAdminSummary(p.summary as AdminEventSummary);
+            }
+          }
         })
         .catch(() => {});
     } catch {
@@ -353,8 +393,7 @@ export default function OrganizerPage() {
   };
 
   const getLoginUrl = (username: string) => {
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "";
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
     return `${origin}/?u=${encodeURIComponent(username)}`;
   };
 
@@ -366,9 +405,9 @@ export default function OrganizerPage() {
     const url = getLoginUrl(cred.username);
     const title = drawResult?.event.title || adminSummary?.event.title || "Secret Santa";
     if (lang === "ar") {
-      return `🎄 أهلاً يا ${cred.displayName}!\nتمت دعوتك إلى "${title}" (سكرت سنتا) 🎁\n\nادخل من هنا لتفتح ظرفك السري وتعرف لمن ستشتري الهدية:\n${url}\n\n👤 اسم المستخدم: ${cred.username}\n🔑 كلمة المرور: ${cred.password}\n\n🤫 لا تشارك بياناتك مع أحد ليبقى السر محفوظاً!`;
+      return `🎄 أهلاً يا ${cred.displayName}!\nتمت دعوتك إلى "${title}" (سكرت سنتا) 🎁\n\nادخل من هنا واخربش كارتك لتعرف هتجيـب هدية لمين:\n${url}\n\n👤 اسم المستخدم: ${cred.username}\n🔑 كلمة المرور: ${cred.password}\n\n🤫 لا تشارك بياناتك مع أحد ليبقى السر محفوظاً!`;
     }
-    return `🎄 Hi ${cred.displayName}!\nYou're invited to "${title}" Secret Santa 🎁\n\nSign in here to unseal your envelope and see who you're gifting:\n${url}\n\n👤 Username: ${cred.username}\n🔑 Password: ${cred.password}\n\n🤫 Keep your login private!`;
+    return `🎄 Hi ${cred.displayName}!\nYou're invited to "${title}" Secret Santa 🎁\n\nSign in and scratch your card here:\n${url}\n\n👤 Username: ${cred.username}\n🔑 Password: ${cred.password}`;
   };
 
   const copyText = async (key: string, text: string) => {
@@ -377,7 +416,7 @@ export default function OrganizerPage() {
       setCopiedId(key);
       setTimeout(() => setCopiedId((curr) => (curr === key ? null : curr)), 2200);
     } catch {
-      // ignore clipboard errors
+      // ignore
     }
   };
 
@@ -407,7 +446,7 @@ export default function OrganizerPage() {
     const header =
       lang === "ar"
         ? ["الاسم", "القسم", "اسم المستخدم", "كلمة المرور", "رابط الدخول"]
-        : ["Name", "Note", "Username", "Password", "Login URL"];
+        : ["Name", "Department", "Username", "Password", "Login URL"];
     const escapeCsv = (val: string) => `"${val.replace(/"/g, '""')}"`;
     const lines = [
       header.map(escapeCsv).join(","),
@@ -417,7 +456,6 @@ export default function OrganizerPage() {
           .join(",")
       ),
     ];
-    // UTF-8 BOM ensures Excel opens Arabic characters properly
     const blob = new Blob(["\uFEFF" + lines.join("\n")], {
       type: "text/csv;charset=utf-8",
     });
@@ -444,7 +482,13 @@ export default function OrganizerPage() {
         setManageError(payload?.error || "Invalid event code or PIN.");
         return;
       }
-      setAdminSummary(payload as AdminEventSummary);
+      const summary = payload as AdminEventSummary;
+      setAdminSummary(summary);
+      const map: Record<string, string> = {};
+      summary.assignments.forEach((a) => {
+        map[a.giverId] = a.recipientId;
+      });
+      setLiveAssignmentDraft(map);
     } catch {
       setManageError("Unable to reach organizer server.");
     } finally {
@@ -455,7 +499,13 @@ export default function OrganizerPage() {
   const handleRefreshSummary = async () => {
     const res = await fetch("/api/admin/event", { cache: "no-store" });
     if (res.ok) {
-      setAdminSummary((await res.json()) as AdminEventSummary);
+      const summary = (await res.json()) as AdminEventSummary;
+      setAdminSummary(summary);
+      const map: Record<string, string> = {};
+      summary.assignments.forEach((a) => {
+        map[a.giverId] = a.recipientId;
+      });
+      setLiveAssignmentDraft(map);
     }
   };
 
@@ -469,8 +519,7 @@ export default function OrganizerPage() {
         body: JSON.stringify({ participantId }),
       });
       if (res.ok) {
-        const data = await res.json();
-        setResetResult(data);
+        setResetResult(await res.json());
       }
     } finally {
       setResettingId(null);
@@ -483,23 +532,41 @@ export default function OrganizerPage() {
     setResetResult(null);
   };
 
+  const activeLivePeople = drawResult
+    ? drawResult.credentials
+    : activeTab === "manage" && adminSummary
+    ? adminSummary.participants
+    : null;
+
+  const liveAssignmentsMap = (() => {
+    if (Object.keys(liveAssignmentDraft).length > 0) return liveAssignmentDraft;
+    const base: Record<string, string> = {};
+    const source = drawResult?.assignments || adminSummary?.assignments || [];
+    source.forEach((a) => {
+      base[a.giverId] = a.recipientId;
+    });
+    return base;
+  })();
+
   return (
     <section className="dark-surface" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
       <div className="section-header" style={{ marginBottom: 4 }}>
         <div>
-          <h1 className="section-title">{t.orgTitle}</h1>
-          <p className="section-sub">{t.orgSubtitle}</p>
+          <h1 className="section-title">
+            {lang === "ar" ? "لوحة الأدمن — إدارة المشاركين والتوزيع" : "Admin Panel — Participants & Pairing"}
+          </h1>
+          <p className="section-sub">
+            {lang === "ar"
+              ? "ارفع شيت Excel / CSV أو سجّل المشاركين عبر الفورم، ويمكنك من اللوحة الجانبية اختيار أو تعديل مين مع مين قبل أو بعد السحب."
+              : "Upload an Excel/CSV sheet or register participants via the Form. Choose or edit who is matched with whom in the side panel."}
+          </p>
         </div>
 
         {storageMode && (
           <div className="storage-pill" title="Active Database">
-            <span
-              className={`storage-dot ${storageMode === "local" ? "local" : ""}`}
-            />
+            <span className={`storage-dot ${storageMode === "local" ? "local" : ""}`} />
             <Database size={14} />
-            <span>
-              {storageMode === "supabase" ? t.storageSupabase : t.storageLocal}
-            </span>
+            <span>{storageMode === "supabase" ? t.storageSupabase : t.storageLocal}</span>
           </div>
         )}
       </div>
@@ -529,841 +596,596 @@ export default function OrganizerPage() {
         </button>
       </div>
 
-      {/* ========================================================
-          TAB 1: CREATE NEW SECRET SANTA DRAW
-         ======================================================== */}
-      {activeTab === "create" && !drawResult && (
-        <form onSubmit={handleCreateDraw} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-          {createError && (
-            <div className="alert-banner alert-error" role="alert">
-              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-              <span>{createError}</span>
-            </div>
-          )}
-
-          {/* Panel A: Sheet Upload & Name List */}
-          <div className="evergreen-panel">
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: 12,
-                marginBottom: 18,
-              }}
-            >
-              <h2
-                style={{
-                  margin: 0,
-                  fontFamily: "var(--font-display)",
-                  fontSize: "1.45rem",
-                }}
-              >
-                {t.uploadSectionTitle}
-              </h2>
-              <button
-                type="button"
-                id="download-sample-sheet-btn"
-                className="btn btn-pine btn-sm"
-                onClick={handleDownloadSample}
-              >
-                <Download size={15} />
-                <span>{t.downloadSampleBtn}</span>
-              </button>
-            </div>
-
-            <div className="tabs-bar" role="tablist" style={{ marginBottom: 16 }}>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={inputMode === "excel"}
-                className={`tab-btn ${inputMode === "excel" ? "active" : ""}`}
-                onClick={() => setInputMode("excel")}
-              >
-                <FileSpreadsheet size={15} />
-                <span>{t.modeExcelTab}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={inputMode === "form"}
-                className={`tab-btn ${inputMode === "form" ? "active" : ""}`}
-                onClick={() => setInputMode("form")}
-              >
-                <Users size={15} />
-                <span>{t.modeFormTab}</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={inputMode === "paste"}
-                className={`tab-btn ${inputMode === "paste" ? "active" : ""}`}
-                onClick={() => setInputMode("paste")}
-              >
-                <Plus size={15} />
-                <span>{t.modePasteTab}</span>
-              </button>
-            </div>
-
-            {inputMode === "excel" && (
-              <>
-                <div
-                  id="sheet-dropzone"
-                  className={`dropzone ${isDragging ? "dragging" : ""}`}
-                  onClick={() => fileInputRef.current?.click()}
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const file = e.dataTransfer.files?.[0];
-                    if (file) handleFile(file);
-                  }}
-                >
-                  <input
-                    ref={fileInputRef}
-                    id="sheet-file-input"
-                    type="file"
-                    accept=".xlsx,.xls,.csv"
-                    style={{ display: "none" }}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFile(file);
-                      e.target.value = "";
-                    }}
-                  />
-                  <div className="dropzone-icon">
-                    <Upload size={24} />
-                  </div>
-                  <p className="dropzone-title">{t.dropzoneTitle}</p>
-                  <p className="dropzone-sub">{t.dropzoneSub}</p>
+      <div className="admin-workspace-grid">
+        {/* MAIN COLUMN */}
+        <div>
+          {activeTab === "create" && !drawResult && (
+            <form onSubmit={handleCreateDraw} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+              {createError && (
+                <div className="alert-banner alert-error" role="alert">
+                  <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <span>{createError}</span>
                 </div>
-
-                {/* Google Sheets Import Row */}
-                <div className="import-row" style={{ marginTop: 16 }}>
-                  <input
-                    id="google-sheet-url-input"
-                    type="url"
-                    dir="auto"
-                    className="field-input"
-                    placeholder={t.googleSheetPlaceholder}
-                    value={googleUrl}
-                    onChange={(e) => setGoogleUrl(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    id="import-google-sheet-btn"
-                    className="btn btn-pine"
-                    disabled={importingGoogle || !googleUrl.trim()}
-                    onClick={handleGoogleImport}
-                  >
-                    <Link2 size={16} />
-                    <span>{importingGoogle ? t.importingGoogle : t.importGoogleBtn}</span>
-                  </button>
-                </div>
-              </>
-            )}
-
-            {inputMode === "form" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                <div className="alert-banner alert-gold" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
-                  <span>
-                    {lang === "ar"
-                      ? "افتح صفحة فورم التسجيل لإضافة المشاركين واحداً تلو الآخر أو أضفهم من الفورم السريع أدناه:"
-                      : "Open the Registration Form page for sign-ups, or add participants right below:"}
-                  </span>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button
-                      type="button"
-                      className="btn btn-gold btn-sm"
-                      onClick={() =>
-                        copyText(
-                          "formLink",
-                          `${typeof window !== "undefined" ? window.location.origin : ""}/register`
-                        )
-                      }
-                    >
-                      {copiedId === "formLink" ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedId === "formLink" ? t.copiedLabel : t.copyFormLinkBtn}</span>
-                    </button>
-                    <Link href="/register" className="btn btn-pine btn-sm">
-                      <span>{t.openFormNowBtn}</span>
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="form-grid-2">
-                  <input
-                    id="quick-add-name"
-                    type="text"
-                    className="field-input"
-                    placeholder={t.regNamePlaceholder}
-                    value={newRowName}
-                    onChange={(e) => setNewRowName(e.target.value)}
-                  />
-                  <input
-                    id="quick-add-note"
-                    type="text"
-                    className="field-input"
-                    placeholder={t.regDeptPlaceholder}
-                    value={newRowNote}
-                    onChange={(e) => setNewRowNote(e.target.value)}
-                  />
-                </div>
-                <div className="import-row">
-                  <input
-                    type="text"
-                    className="field-input"
-                    placeholder={t.regWishlistPlaceholder}
-                    value={newRowWishlist}
-                    onChange={(e) => setNewRowWishlist(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    id="quick-add-btn"
-                    className="btn btn-pine"
-                    onClick={handleAddSingleRow}
-                  >
-                    <Plus size={16} />
-                    <span>{t.addRowBtn}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {inputMode === "paste" && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <textarea
-                  id="manual-names-textarea"
-                  className="field-textarea"
-                  rows={4}
-                  placeholder={t.manualPastePlaceholder}
-                  value={manualText}
-                  onChange={(e) => setManualText(e.target.value)}
-                />
-                <div>
-                  <button
-                    type="button"
-                    id="add-manual-names-btn"
-                    className="btn btn-pine btn-sm"
-                    onClick={handleAddManualPaste}
-                  >
-                    <Plus size={15} />
-                    <span>{t.addManualBtn}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {sheetInfoMsg && (
-              <div
-                className="alert-banner alert-success"
-                style={{ marginTop: 16 }}
-                role="status"
-              >
-                <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
-                <span>{sheetInfoMsg}</span>
-              </div>
-            )}
-
-            {/* Participants Preview Table */}
-            <div style={{ marginTop: 22 }}>
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 10,
-                  flexWrap: "wrap",
-                  marginBottom: 12,
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <strong style={{ fontSize: "1rem" }}>
-                    {t.participantsPreviewTitle}
-                  </strong>
-                  <span className="mono-chip">{participants.length}</span>
-                </div>
-                {participants.length > 0 && (
-                  <button
-                    type="button"
-                    className="btn btn-pine btn-sm"
-                    onClick={() => setParticipants([])}
-                  >
-                    <Trash2 size={14} />
-                    <span>{t.clearListBtn}</span>
-                  </button>
-                )}
-              </div>
-
-              {participants.length > 0 ? (
-                <div className="table-scroll">
-                  <table className="santa-table">
-                    <thead>
-                      <tr>
-                        <th>#</th>
-                        <th>{t.colName}</th>
-                        <th>{t.colNote}</th>
-                        <th>{t.colWishlist}</th>
-                        <th>{t.colAction}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {participants.map((p, idx) => (
-                        <tr key={`${p.displayName}-${idx}`}>
-                          <td style={{ color: "var(--gold-300)", width: 44 }}>
-                            {idx + 1}
-                          </td>
-                          <td style={{ fontWeight: 700 }}>{p.displayName}</td>
-                          <td style={{ color: "var(--ink-light-muted)" }}>
-                            {p.note || "—"}
-                          </td>
-                          <td style={{ color: "var(--ink-light-muted)" }}>
-                            {p.wishlist || "—"}
-                          </td>
-                          <td style={{ width: 64 }}>
-                            <button
-                              type="button"
-                              className="icon-chip"
-                              style={{ padding: "6px 8px" }}
-                              onClick={() => handleRemoveParticipant(idx)}
-                              aria-label={`Remove ${p.displayName}`}
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              ) : (
-                <p
-                  style={{
-                    margin: "8px 0 14px",
-                    fontSize: "0.88rem",
-                    color: "var(--ink-light-muted)",
-                  }}
-                >
-                  {t.minParticipantsHint}
-                </p>
               )}
 
-              {/* Quick Add Single Row */}
-              <div className="import-row" style={{ marginTop: 14 }}>
-                <input
-                  id="quick-add-name"
-                  type="text"
-                  className="field-input"
-                  placeholder={t.addRowNamePlaceholder}
-                  value={newRowName}
-                  onChange={(e) => setNewRowName(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+              <div className="evergreen-panel">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
+                  <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.45rem" }}>
+                    {lang === "ar" ? "1. إضافة المشاركين (الشيت أو الفورم)" : "1. Add Participants (Sheet or Form)"}
+                  </h2>
+                  <button type="button" id="download-sample-sheet-btn" className="btn btn-pine btn-sm" onClick={handleDownloadSample}>
+                    <Download size={15} />
+                    <span>{t.downloadSampleBtn}</span>
+                  </button>
+                </div>
+
+                {/* STRICTLY 2 INPUT OPTIONS: EXCEL SHEET OR REGISTRATION FORM */}
+                <div className="tabs-bar" role="tablist" style={{ marginBottom: 16 }}>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === "excel"}
+                    className={`tab-btn ${inputMode === "excel" ? "active" : ""}`}
+                    onClick={() => setInputMode("excel")}
+                  >
+                    <FileSpreadsheet size={15} />
+                    <span>{t.modeExcelTab}</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={inputMode === "form"}
+                    className={`tab-btn ${inputMode === "form" ? "active" : ""}`}
+                    onClick={() => setInputMode("form")}
+                  >
+                    <Users size={15} />
+                    <span>{t.modeFormTab}</span>
+                  </button>
+                </div>
+
+                {inputMode === "excel" && (
+                  <div
+                    id="sheet-dropzone"
+                    className={`dropzone ${isDragging ? "dragging" : ""}`}
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => {
                       e.preventDefault();
-                      handleAddSingleRow();
-                    }
-                  }}
-                />
-                <input
-                  id="quick-add-note"
-                  type="text"
-                  className="field-input"
-                  placeholder={t.addRowNotePlaceholder}
-                  value={newRowNote}
-                  onChange={(e) => setNewRowNote(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
+                      setIsDragging(true);
+                    }}
+                    onDragLeave={() => setIsDragging(false)}
+                    onDrop={(e) => {
                       e.preventDefault();
-                      handleAddSingleRow();
-                    }
-                  }}
-                />
-                <button
-                  type="button"
-                  id="quick-add-btn"
-                  className="btn btn-pine"
-                  onClick={handleAddSingleRow}
-                >
-                  <Plus size={16} />
-                  <span>{t.addRowBtn}</span>
-                </button>
-              </div>
-            </div>
-          </div>
+                      setIsDragging(false);
+                      const file = e.dataTransfer.files?.[0];
+                      if (file) handleFile(file);
+                    }}
+                  >
+                    <input
+                      ref={fileInputRef}
+                      id="sheet-file-input"
+                      type="file"
+                      accept=".xlsx,.xls,.csv"
+                      style={{ display: "none" }}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleFile(file);
+                        e.target.value = "";
+                      }}
+                    />
+                    <div className="dropzone-icon">
+                      <Upload size={24} />
+                    </div>
+                    <p className="dropzone-title">{t.dropzoneTitle}</p>
+                    <p className="dropzone-sub">{t.dropzoneSub}</p>
+                  </div>
+                )}
 
-          {/* Panel B: Event Details & Launch Draw */}
-          <div className="evergreen-panel">
-            <h2
-              style={{
-                margin: "0 0 18px",
-                fontFamily: "var(--font-display)",
-                fontSize: "1.45rem",
-              }}
-            >
-              {lang === "ar" ? "2. تفاصيل الاحتفال وإطلاق القرعة" : "2. Event Settings & Launch"}
-            </h2>
-
-            <div className="form-stack">
-              <div className="form-grid-2">
-                <div className="field-group">
-                  <label htmlFor="event-title-input" className="field-label">
-                    {t.eventTitleLabel}
-                  </label>
-                  <input
-                    id="event-title-input"
-                    type="text"
-                    required
-                    className="field-input"
-                    placeholder={t.eventTitlePlaceholder}
-                    value={eventTitle}
-                    onChange={(e) => setEventTitle(e.target.value)}
-                  />
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="admin-pin-input" className="field-label">
-                    {t.adminPinLabel}
-                  </label>
-                  <input
-                    id="admin-pin-input"
-                    type="password"
-                    required
-                    minLength={4}
-                    dir="ltr"
-                    className="field-input"
-                    placeholder={t.adminPinPlaceholder}
-                    value={adminPin}
-                    onChange={(e) => setAdminPin(e.target.value)}
-                  />
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="event-budget-input" className="field-label">
-                    {t.budgetInputLabel}
-                  </label>
-                  <input
-                    id="event-budget-input"
-                    type="text"
-                    className="field-input"
-                    placeholder={t.budgetInputPlaceholder}
-                    value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
-                  />
-                </div>
-
-                <div className="field-group">
-                  <label htmlFor="event-date-input" className="field-label">
-                    {t.dateInputLabel}
-                  </label>
-                  <input
-                    id="event-date-input"
-                    type="date"
-                    dir="ltr"
-                    className="field-input"
-                    value={exchangeDate}
-                    onChange={(e) => setExchangeDate(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="field-group">
-                <label htmlFor="event-desc-input" className="field-label">
-                  {t.eventDescLabel}
-                </label>
-                <textarea
-                  id="event-desc-input"
-                  rows={2}
-                  className="field-textarea"
-                  placeholder={t.eventDescPlaceholder}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-
-              <label className="checkbox-row">
-                <input
-                  type="checkbox"
-                  checked={preventMutualPairs}
-                  onChange={(e) => setPreventMutualPairs(e.target.checked)}
-                />
-                <span>{t.preventMutualLabel}</span>
-              </label>
-
-              <div style={{ paddingTop: 6 }}>
-                <button
-                  type="submit"
-                  id="run-secret-draw-btn"
-                  className="btn btn-crimson btn-full"
-                  disabled={submitting || participants.length < 3}
-                >
-                  <Sparkles size={19} />
-                  <span>{submitting ? t.runningDraw : t.runDrawBtn}</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      )}
-
-      {/* ========================================================
-          TAB 1B: DRAW COMPLETE -> CREDENTIALS EXPORT & INVITES
-         ======================================================== */}
-      {activeTab === "create" && drawResult && (
-        <div className="evergreen-panel" style={{ display: "flex", flexDirection: "column", gap: 22 }}>
-          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-            <div>
-              <h2
-                style={{
-                  margin: "0 0 8px",
-                  fontFamily: "var(--font-display)",
-                  fontSize: "1.8rem",
-                  color: "var(--gold-300)",
-                }}
-              >
-                {t.drawSuccessTitle}
-              </h2>
-              <p style={{ margin: 0, color: "var(--ink-light-muted)", maxWidth: "62ch", lineHeight: 1.6 }}>
-                {t.drawSuccessSub}
-              </p>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end" }}>
-              <span style={{ fontSize: "0.78rem", color: "var(--ink-light-muted)" }}>
-                {t.eventCodeLabel}
-              </span>
-              <button
-                type="button"
-                id="copy-event-slug-btn"
-                className="icon-chip"
-                onClick={() => copyText("slug", drawResult.event.slug)}
-              >
-                <span className="mono-chip" style={{ border: "none", padding: 0, background: "transparent" }}>
-                  {drawResult.event.slug}
-                </span>
-                {copiedId === "slug" ? <Check size={14} /> : <Copy size={14} />}
-              </button>
-            </div>
-          </div>
-
-          <div className="alert-banner alert-gold">
-            <ShieldCheck size={20} style={{ flexShrink: 0, marginTop: 2 }} />
-            <span>{t.secretNoticeBanner}</span>
-          </div>
-
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button
-              type="button"
-              id="download-creds-excel-btn"
-              className="btn btn-gold"
-              onClick={handleDownloadCredentialsExcel}
-            >
-              <FileSpreadsheet size={18} />
-              <span>{t.downloadExcelCreds}</span>
-            </button>
-            <button
-              type="button"
-              id="download-creds-csv-btn"
-              className="btn btn-pine"
-              onClick={handleDownloadCredentialsCsv}
-            >
-              <Download size={17} />
-              <span>{t.downloadCsvCreds}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-pine"
-              onClick={() => setActiveTab("manage")}
-            >
-              <Users size={17} />
-              <span>{t.manageThisEvent}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-pine"
-              onClick={() => {
-                setDrawResult(null);
-                setParticipants([]);
-                setEventTitle("");
-                setAdminPin("");
-                setSheetInfoMsg(null);
-              }}
-            >
-              <Plus size={17} />
-              <span>{t.startAnotherDraw}</span>
-            </button>
-          </div>
-
-          <div className="table-scroll">
-            <table className="santa-table" id="credentials-results-table">
-              <thead>
-                <tr>
-                  <th>{t.colName}</th>
-                  <th>{t.usernameLabel}</th>
-                  <th>{t.passwordLabel}</th>
-                  <th>{lang === "ar" ? "إرسال الدعوة" : "Share Invite"}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {drawResult.credentials.map((cred) => {
-                  const invite = buildInviteMessage(cred);
-                  const waHref = `https://wa.me/?text=${encodeURIComponent(invite)}`;
-                  return (
-                    <tr key={cred.id}>
-                      <td>
-                        <div style={{ fontWeight: 700 }}>{cred.displayName}</div>
-                        {cred.note && (
-                          <div style={{ fontSize: "0.78rem", color: "var(--ink-light-muted)" }}>
-                            {cred.note}
-                          </div>
-                        )}
-                      </td>
-                      <td>
-                        <span className="mono-chip">{cred.username}</span>
-                      </td>
-                      <td>
-                        <span className="mono-chip">{cred.password}</span>
-                      </td>
-                      <td>
-                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                          <button
-                            type="button"
-                            className="btn btn-pine btn-sm"
-                            onClick={() => copyText(cred.id, invite)}
-                          >
-                            {copiedId === cred.id ? (
-                              <>
-                                <Check size={14} />
-                                <span>{t.copiedLabel}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy size={14} />
-                                <span>{t.copyInviteBtn}</span>
-                              </>
-                            )}
-                          </button>
-                          <a
-                            href={waHref}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="btn btn-gold btn-sm"
-                          >
-                            <MessageCircle size={14} />
-                            <span>{t.whatsappBtn}</span>
-                          </a>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          TAB 2: MANAGE EXISTING DRAW (PROGRESS + RESET PASSWORDS)
-         ======================================================== */}
-      {activeTab === "manage" && !adminSummary && (
-        <div className="evergreen-panel" style={{ maxWidth: 540 }}>
-          <h2
-            style={{
-              margin: "0 0 8px",
-              fontFamily: "var(--font-display)",
-              fontSize: "1.6rem",
-            }}
-          >
-            {t.manageLoginTitle}
-          </h2>
-          <p style={{ margin: "0 0 20px", color: "var(--ink-light-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>
-            {t.manageLoginSub}
-          </p>
-
-          <form className="form-stack" onSubmit={handleManageSignIn}>
-            {manageError && (
-              <div className="alert-banner alert-error" role="alert">
-                <AlertCircle size={18} style={{ flexShrink: 0 }} />
-                <span>{manageError}</span>
-              </div>
-            )}
-
-            <div className="field-group">
-              <label htmlFor="manage-slug-input" className="field-label">
-                {t.eventSlugLabel}
-              </label>
-              <input
-                id="manage-slug-input"
-                type="text"
-                required
-                dir="ltr"
-                className="field-input"
-                placeholder={t.eventSlugPlaceholder}
-                value={manageSlug}
-                onChange={(e) => setManageSlug(e.target.value)}
-              />
-            </div>
-
-            <div className="field-group">
-              <label htmlFor="manage-pin-input" className="field-label">
-                {t.adminPinLabel}
-              </label>
-              <input
-                id="manage-pin-input"
-                type="password"
-                required
-                dir="ltr"
-                className="field-input"
-                placeholder={t.adminPinPlaceholder}
-                value={managePin}
-                onChange={(e) => setManagePin(e.target.value)}
-              />
-            </div>
-
-            <button
-              type="submit"
-              id="manage-login-btn"
-              className="btn btn-crimson"
-              disabled={manageLoading}
-            >
-              <KeyRound size={17} />
-              <span>{t.manageSignInBtn}</span>
-            </button>
-          </form>
-        </div>
-      )}
-
-      {activeTab === "manage" && adminSummary && (
-        <div className="evergreen-panel" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.65rem" }}>
-                {adminSummary.event.title}
-              </h2>
-              <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--ink-light-muted)" }}>
-                {t.eventSlugLabel}: <span className="mono-chip">{adminSummary.event.slug}</span>
-              </p>
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                className="btn btn-pine btn-sm"
-                onClick={handleRefreshSummary}
-              >
-                <RefreshCw size={15} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-pine btn-sm"
-                onClick={handleAdminLogout}
-              >
-                <LogOut size={15} />
-                <span>{t.logoutBtn}</span>
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: "0.9rem" }}>
-              <span>{t.progressLabel}</span>
-              <strong style={{ color: "var(--gold-300)" }}>
-                {adminSummary.stats.revealedCount} / {adminSummary.stats.totalParticipants}
-              </strong>
-            </div>
-            <div className="progress-track">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${
-                    adminSummary.stats.totalParticipants > 0
-                      ? Math.round(
-                          (adminSummary.stats.revealedCount /
-                            adminSummary.stats.totalParticipants) *
-                            100
-                        )
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-          </div>
-
-          {resetResult && (
-            <div className="alert-banner alert-success" style={{ justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>
-              <div>
-                <strong>
-                  {t.resetSuccessTitle} {resetResult.displayName}:{" "}
-                </strong>
-                <span className="mono-chip">{resetResult.username}</span>{" "}
-                <span className="mono-chip">{resetResult.password}</span>
-              </div>
-              <button
-                type="button"
-                className="btn btn-gold btn-sm"
-                onClick={() => copyText("reset", buildInviteMessage(resetResult))}
-              >
-                {copiedId === "reset" ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copiedId === "reset" ? t.copiedLabel : t.copyInviteBtn}</span>
-              </button>
-            </div>
-          )}
-
-          <div className="table-scroll">
-            <table className="santa-table">
-              <thead>
-                <tr>
-                  <th>{t.colName}</th>
-                  <th>{t.usernameLabel}</th>
-                  <th>{lang === "ar" ? "الحالة" : "Status"}</th>
-                  <th>{t.resetPasswordBtn}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {adminSummary.participants.map((p) => (
-                  <tr key={p.id}>
-                    <td style={{ fontWeight: 700 }}>
-                      {p.displayName}
-                      {p.note && (
-                        <div style={{ fontSize: "0.78rem", color: "var(--ink-light-muted)" }}>
-                          {p.note}
-                        </div>
-                      )}
-                    </td>
-                    <td>
-                      <span className="mono-chip">{p.username}</span>
-                    </td>
-                    <td>
-                      <span
-                        className={`status-badge ${
-                          p.hasRevealed ? "opened" : "pending"
-                        }`}
-                      >
-                        {p.hasRevealed ? t.revealedBadge : t.pendingBadge}
+                {inputMode === "form" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                    <div className="alert-banner alert-gold" style={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap" }}>
+                      <span>
+                        {lang === "ar"
+                          ? "افتح فورم التسجيل المباشر أو أضف المشاركين من الفورم السريع أدناه:"
+                          : "Open the Registration Form page or add participants right below:"}
                       </span>
-                    </td>
-                    <td>
+                      <div style={{ display: "flex", gap: 8 }}>
+                        <button
+                          type="button"
+                          className="btn btn-gold btn-sm"
+                          onClick={() =>
+                            copyText(
+                              "formLink",
+                              `${typeof window !== "undefined" ? window.location.origin : ""}/register`
+                            )
+                          }
+                        >
+                          {copiedId === "formLink" ? <Check size={14} /> : <Copy size={14} />}
+                          <span>{copiedId === "formLink" ? t.copiedLabel : t.copyFormLinkBtn}</span>
+                        </button>
+                        <Link href="/register" className="btn btn-pine btn-sm">
+                          <span>{t.openFormNowBtn}</span>
+                        </Link>
+                      </div>
+                    </div>
+
+                    <div className="import-row">
+                      <input
+                        id="quick-add-name"
+                        type="text"
+                        className="field-input"
+                        placeholder={t.regNamePlaceholder}
+                        value={newRowName}
+                        onChange={(e) => setNewRowName(e.target.value)}
+                      />
+                      <input
+                        id="quick-add-note"
+                        type="text"
+                        className="field-input"
+                        placeholder={t.regDeptPlaceholder}
+                        value={newRowNote}
+                        onChange={(e) => setNewRowNote(e.target.value)}
+                      />
+                      <button type="button" id="quick-add-btn" className="btn btn-pine" onClick={handleAddSingleRow}>
+                        <Plus size={16} />
+                        <span>{t.addRowBtn}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {sheetInfoMsg && (
+                  <div className="alert-banner alert-success" style={{ marginTop: 16 }} role="status">
+                    <CheckCircle2 size={18} style={{ flexShrink: 0 }} />
+                    <span>{sheetInfoMsg}</span>
+                  </div>
+                )}
+
+                <div style={{ marginTop: 22 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <strong style={{ fontSize: "1rem" }}>{t.participantsPreviewTitle}</strong>
+                      <span className="mono-chip">{participants.length}</span>
+                    </div>
+                    {participants.length > 0 && (
                       <button
                         type="button"
                         className="btn btn-pine btn-sm"
-                        disabled={resettingId === p.id}
-                        onClick={() => handleResetPassword(p.id)}
+                        onClick={() => {
+                          setParticipants([]);
+                          setPinnedPairs({});
+                        }}
                       >
-                        <KeyRound size={14} />
-                        <span>{t.resetPasswordBtn}</span>
+                        <Trash2 size={14} />
+                        <span>{t.clearListBtn}</span>
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    )}
+                  </div>
+
+                  {participants.length > 0 ? (
+                    <div className="table-scroll">
+                      <table className="santa-table">
+                        <thead>
+                          <tr>
+                            <th>#</th>
+                            <th>{t.colName}</th>
+                            <th>{t.colNote}</th>
+                            <th>{t.colAction}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {participants.map((p, idx) => (
+                            <tr key={`${p.displayName}-${idx}`}>
+                              <td style={{ color: "var(--gold-300)", width: 44 }}>{idx + 1}</td>
+                              <td style={{ fontWeight: 700 }}>{p.displayName}</td>
+                              <td style={{ color: "var(--ink-light-muted)" }}>{p.note || "—"}</td>
+                              <td style={{ width: 64 }}>
+                                <button
+                                  type="button"
+                                  className="icon-chip"
+                                  style={{ padding: "6px 8px" }}
+                                  onClick={() => handleRemoveParticipant(idx)}
+                                  aria-label={`Remove ${p.displayName}`}
+                                >
+                                  <Trash2 size={14} />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p style={{ margin: "8px 0 14px", fontSize: "0.88rem", color: "var(--ink-light-muted)" }}>
+                      {t.minParticipantsHint}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="evergreen-panel">
+                <h2 style={{ margin: "0 0 18px", fontFamily: "var(--font-display)", fontSize: "1.45rem" }}>
+                  {lang === "ar" ? "2. تفاصيل الاحتفال وإطلاق القرعة" : "2. Event Settings & Launch"}
+                </h2>
+
+                <div className="form-stack">
+                  <div className="form-grid-2">
+                    <div className="field-group">
+                      <label htmlFor="event-title-input" className="field-label">{t.eventTitleLabel}</label>
+                      <input id="event-title-input" type="text" required className="field-input" placeholder={t.eventTitlePlaceholder} value={eventTitle} onChange={(e) => setEventTitle(e.target.value)} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="admin-pin-input" className="field-label">{t.adminPinLabel}</label>
+                      <input id="admin-pin-input" type="password" required minLength={4} dir="ltr" className="field-input" placeholder={t.adminPinPlaceholder} value={adminPin} onChange={(e) => setAdminPin(e.target.value)} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="event-budget-input" className="field-label">{t.budgetInputLabel}</label>
+                      <input id="event-budget-input" type="text" className="field-input" placeholder={t.budgetInputPlaceholder} value={budget} onChange={(e) => setBudget(e.target.value)} />
+                    </div>
+                    <div className="field-group">
+                      <label htmlFor="event-date-input" className="field-label">{t.dateInputLabel}</label>
+                      <input id="event-date-input" type="date" dir="ltr" className="field-input" value={exchangeDate} onChange={(e) => setExchangeDate(e.target.value)} />
+                    </div>
+                  </div>
+
+                  <div className="field-group">
+                    <label htmlFor="event-desc-input" className="field-label">{t.eventDescLabel}</label>
+                    <textarea id="event-desc-input" rows={2} className="field-textarea" placeholder={t.eventDescPlaceholder} value={description} onChange={(e) => setDescription(e.target.value)} />
+                  </div>
+
+                  <label className="checkbox-row">
+                    <input type="checkbox" checked={preventMutualPairs} onChange={(e) => setPreventMutualPairs(e.target.checked)} />
+                    <span>{t.preventMutualLabel}</span>
+                  </label>
+
+                  <div style={{ paddingTop: 6 }}>
+                    <button type="submit" id="run-secret-draw-btn" className="btn btn-crimson btn-full" disabled={submitting || participants.length < 3}>
+                      <Sparkles size={19} />
+                      <span>{submitting ? t.runningDraw : t.runDrawBtn}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          )}
+
+          {activeTab === "create" && drawResult && (
+            <div className="evergreen-panel" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
+                <div>
+                  <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-display)", fontSize: "1.8rem", color: "var(--gold-300)" }}>
+                    {t.drawSuccessTitle}
+                  </h2>
+                  <p style={{ margin: 0, color: "var(--ink-light-muted)", maxWidth: "60ch", lineHeight: 1.6 }}>
+                    {t.drawSuccessSub}
+                  </p>
+                </div>
+
+                <button type="button" id="copy-event-slug-btn" className="icon-chip" onClick={() => copyText("slug", drawResult.event.slug)}>
+                  <span className="mono-chip" style={{ border: "none", padding: 0, background: "transparent" }}>{drawResult.event.slug}</span>
+                  {copiedId === "slug" ? <Check size={14} /> : <Copy size={14} />}
+                </button>
+              </div>
+
+              {pairsSavedToast && (
+                <div className="alert-banner alert-success" role="status">
+                  <CheckCircle2 size={18} />
+                  <span>{lang === "ar" ? "تم حفظ تعديلات التوزيع في قاعدة البيانات بنجاح!" : "Pairing changes saved to database!"}</span>
+                </div>
+              )}
+
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button type="button" className="btn btn-gold" onClick={handleDownloadCredentialsExcel}>
+                  <FileSpreadsheet size={18} />
+                  <span>{t.downloadExcelCreds}</span>
+                </button>
+                <button type="button" className="btn btn-pine" onClick={handleDownloadCredentialsCsv}>
+                  <Download size={17} />
+                  <span>{t.downloadCsvCreds}</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-pine"
+                  onClick={() => {
+                    setDrawResult(null);
+                    setParticipants([]);
+                    setPinnedPairs({});
+                    setEventTitle("");
+                    setAdminPin("");
+                    setSheetInfoMsg(null);
+                  }}
+                >
+                  <Plus size={17} />
+                  <span>{t.startAnotherDraw}</span>
+                </button>
+              </div>
+
+              <div className="table-scroll">
+                <table className="santa-table" id="credentials-results-table">
+                  <thead>
+                    <tr>
+                      <th>{t.colName}</th>
+                      <th>{t.usernameLabel}</th>
+                      <th>{t.passwordLabel}</th>
+                      <th>{lang === "ar" ? "إرسال الدعوة" : "Share Invite"}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {drawResult.credentials.map((cred) => {
+                      const invite = buildInviteMessage(cred);
+                      const waHref = `https://wa.me/?text=${encodeURIComponent(invite)}`;
+                      return (
+                        <tr key={cred.id}>
+                          <td>
+                            <div style={{ fontWeight: 700 }}>{cred.displayName}</div>
+                            {cred.note && <div style={{ fontSize: "0.78rem", color: "var(--ink-light-muted)" }}>{cred.note}</div>}
+                          </td>
+                          <td><span className="mono-chip">{cred.username}</span></td>
+                          <td><span className="mono-chip">{cred.password}</span></td>
+                          <td>
+                            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                              <button type="button" className="btn btn-pine btn-sm" onClick={() => copyText(cred.id, invite)}>
+                                {copiedId === cred.id ? <Check size={14} /> : <Copy size={14} />}
+                                <span>{copiedId === cred.id ? t.copiedLabel : t.copyInviteBtn}</span>
+                              </button>
+                              <a href={waHref} target="_blank" rel="noreferrer" className="btn btn-gold btn-sm">
+                                <MessageCircle size={14} />
+                                <span>{t.whatsappBtn}</span>
+                              </a>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "manage" && !adminSummary && (
+            <div className="evergreen-panel" style={{ maxWidth: 540 }}>
+              <h2 style={{ margin: "0 0 8px", fontFamily: "var(--font-display)", fontSize: "1.6rem" }}>{t.manageLoginTitle}</h2>
+              <p style={{ margin: "0 0 20px", color: "var(--ink-light-muted)", fontSize: "0.92rem", lineHeight: 1.6 }}>{t.manageLoginSub}</p>
+
+              <form className="form-stack" onSubmit={handleManageSignIn}>
+                {manageError && (
+                  <div className="alert-banner alert-error" role="alert">
+                    <AlertCircle size={18} style={{ flexShrink: 0 }} />
+                    <span>{manageError}</span>
+                  </div>
+                )}
+
+                <div className="field-group">
+                  <label htmlFor="manage-slug-input" className="field-label">{t.eventSlugLabel}</label>
+                  <input id="manage-slug-input" type="text" required dir="ltr" className="field-input" placeholder={t.eventSlugPlaceholder} value={manageSlug} onChange={(e) => setManageSlug(e.target.value)} />
+                </div>
+
+                <div className="field-group">
+                  <label htmlFor="manage-pin-input" className="field-label">{t.adminPinLabel}</label>
+                  <input id="manage-pin-input" type="password" required dir="ltr" className="field-input" placeholder={t.adminPinPlaceholder} value={managePin} onChange={(e) => setManagePin(e.target.value)} />
+                </div>
+
+                <button type="submit" id="manage-login-btn" className="btn btn-crimson" disabled={manageLoading}>
+                  <KeyRound size={17} />
+                  <span>{t.manageSignInBtn}</span>
+                </button>
+              </form>
+            </div>
+          )}
+
+          {activeTab === "manage" && adminSummary && (
+            <div className="evergreen-panel" style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+                <div>
+                  <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontSize: "1.65rem" }}>{adminSummary.event.title}</h2>
+                  <p style={{ margin: "4px 0 0", fontSize: "0.85rem", color: "var(--ink-light-muted)" }}>
+                    {t.eventSlugLabel}: <span className="mono-chip">{adminSummary.event.slug}</span>
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button type="button" className="btn btn-pine btn-sm" onClick={handleRefreshSummary}><RefreshCw size={15} /></button>
+                  <button type="button" className="btn btn-pine btn-sm" onClick={handleAdminLogout}>
+                    <LogOut size={15} />
+                    <span>{t.logoutBtn}</span>
+                  </button>
+                </div>
+              </div>
+
+              {pairsSavedToast && (
+                <div className="alert-banner alert-success" role="status">
+                  <CheckCircle2 size={18} />
+                  <span>{lang === "ar" ? "تم حفظ تعديلات التوزيع بنجاح!" : "Pairing changes saved!"}</span>
+                </div>
+              )}
+
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8, fontSize: "0.9rem" }}>
+                  <span>{t.progressLabel}</span>
+                  <strong style={{ color: "var(--gold-300)" }}>
+                    {adminSummary.stats.revealedCount} / {adminSummary.stats.totalParticipants}
+                  </strong>
+                </div>
+                <div className="progress-track">
+                  <div
+                    className="progress-fill"
+                    style={{
+                      width: `${
+                        adminSummary.stats.totalParticipants > 0
+                          ? Math.round((adminSummary.stats.revealedCount / adminSummary.stats.totalParticipants) * 100)
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {resetResult && (
+                <div className="alert-banner alert-success" style={{ justifyContent: "space-between", flexWrap: "wrap", alignItems: "center" }}>
+                  <div>
+                    <strong>{t.resetSuccessTitle} {resetResult.displayName}: </strong>
+                    <span className="mono-chip">{resetResult.username}</span>{" "}
+                    <span className="mono-chip">{resetResult.password}</span>
+                  </div>
+                  <button type="button" className="btn btn-gold btn-sm" onClick={() => copyText("reset", buildInviteMessage(resetResult))}>
+                    {copiedId === "reset" ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{copiedId === "reset" ? t.copiedLabel : t.copyInviteBtn}</span>
+                  </button>
+                </div>
+              )}
+
+              <div className="table-scroll">
+                <table className="santa-table">
+                  <thead>
+                    <tr>
+                      <th>{t.colName}</th>
+                      <th>{t.usernameLabel}</th>
+                      <th>{lang === "ar" ? "الحالة" : "Status"}</th>
+                      <th>{t.resetPasswordBtn}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {adminSummary.participants.map((p) => (
+                      <tr key={p.id}>
+                        <td style={{ fontWeight: 700 }}>{p.displayName}</td>
+                        <td><span className="mono-chip">{p.username}</span></td>
+                        <td>
+                          <span className={`status-badge ${p.hasRevealed ? "opened" : "pending"}`}>
+                            {p.hasRevealed ? t.revealedBadge : t.pendingBadge}
+                          </span>
+                        </td>
+                        <td>
+                          <button type="button" className="btn btn-pine btn-sm" disabled={resettingId === p.id} onClick={() => handleResetPassword(p.id)}>
+                            <KeyRound size={14} />
+                            <span>{t.resetPasswordBtn}</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
-      )}
+
+        {/* ADMIN SIDEBAR: CHOOSE OR EDIT WHO IS PAIRED WITH WHOM */}
+        <aside className="pairing-sidebar" aria-label="Manual Pairing Controls">
+          <div>
+            <h2 style={{ margin: "0 0 6px", fontFamily: "var(--font-display)", fontSize: "1.38rem", color: "var(--gold-300)" }}>
+              {lang === "ar" ? "تخصيص وتعديل مين مع مين" : "Choose & Edit Pairings"}
+            </h2>
+            <p style={{ margin: 0, fontSize: "0.83rem", color: "var(--ink-light-muted)", lineHeight: 1.55 }}>
+              {activeLivePeople
+                ? lang === "ar"
+                  ? "عدّل أي شخص مع أي شخص آخر واضغط حفظ لتحديث قاعدة البيانات فوراً."
+                  : "Adjust any live match below and save immediately."
+                : lang === "ar"
+                ? 'اتركه "عشوائي" للتوزيع التلقائي، أو اختر يدوياً من سيشتري هدية لمن.'
+                : 'Leave on "Random" or manually pick who gifts to whom before drawing.'}
+            </p>
+          </div>
+
+          {activeLivePeople ? (
+            <>
+              <div className="pairing-list">
+                {activeLivePeople.map((giver) => {
+                  const currentRecId = liveAssignmentsMap[giver.id] || "";
+                  return (
+                    <div key={giver.id} className="pairing-row pinned">
+                      <div className="pairing-giver-head">
+                        <span>{giver.displayName}</span>
+                        <span className="pairing-badge">{lang === "ar" ? "حالي" : "Live"}</span>
+                      </div>
+                      <select
+                        className="pairing-select"
+                        value={currentRecId}
+                        onChange={(e) => handleLiveAssignmentChange(giver.id, e.target.value)}
+                      >
+                        {activeLivePeople
+                          .filter((cand) => cand.id !== giver.id)
+                          .map((cand) => (
+                            <option key={cand.id} value={cand.id}>
+                              {lang === "ar" ? `يشتري هدية لـ: ${cand.displayName}` : `Gifts to: ${cand.displayName}`}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-gold btn-full"
+                disabled={savingPairs}
+                onClick={handleSaveLiveAssignments}
+              >
+                <Save size={16} />
+                <span>{lang === "ar" ? "حفظ تعديلات التوزيع" : "Save Pairing Changes"}</span>
+              </button>
+            </>
+          ) : participants.length >= 3 ? (
+            <>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-pine btn-sm"
+                  style={{ flex: 1 }}
+                  onClick={() => setPinnedPairs({})}
+                >
+                  {lang === "ar" ? "تصفير الكل لعشوائي" : "Reset All to Random"}
+                </button>
+              </div>
+              <div className="pairing-list">
+                {participants.map((giver, gIdx) => {
+                  const pinned = pinnedPairs[gIdx];
+                  return (
+                    <div
+                      key={`${giver.displayName}-${gIdx}`}
+                      className={`pairing-row ${pinned !== undefined ? "pinned" : ""}`}
+                    >
+                      <div className="pairing-giver-head">
+                        <span>{giver.displayName}</span>
+                        <span className="pairing-badge">
+                          {pinned !== undefined
+                            ? lang === "ar"
+                              ? "مثبّت"
+                              : "Pinned"
+                            : lang === "ar"
+                            ? "عشوائي"
+                            : "Random"}
+                        </span>
+                      </div>
+                      <select
+                        className="pairing-select"
+                        value={pinned !== undefined ? String(pinned) : ""}
+                        onChange={(e) => handlePinChange(gIdx, e.target.value)}
+                      >
+                        <option value="">
+                          {lang === "ar" ? "🎲 عشوائي (تلقائي)" : "🎲 Random (Auto)"}
+                        </option>
+                        {participants.map((cand, rIdx) =>
+                          rIdx === gIdx ? null : (
+                            <option key={`${cand.displayName}-${rIdx}`} value={String(rIdx)}>
+                              {lang === "ar" ? `يشتري هدية لـ: ${cand.displayName}` : `Gifts to: ${cand.displayName}`}
+                            </option>
+                          )
+                        )}
+                      </select>
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          ) : (
+            <p style={{ margin: "6px 0", fontSize: "0.85rem", color: "var(--ink-light-muted)" }}>
+              {lang === "ar"
+                ? "أضف 3 مشاركين على الأقل من الشيت أو الفورم ليظهروا هنا وتتحكم في توزيعهم."
+                : "Add at least 3 participants via Sheet or Form to control pairings here."}
+            </p>
+          )}
+        </aside>
+      </div>
     </section>
   );
 }

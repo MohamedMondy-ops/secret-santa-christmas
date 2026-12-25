@@ -7,7 +7,7 @@ import { useLanguage } from "@/components/LanguageContext";
 import { playHolidayChime } from "@/lib/holiday-chime";
 import { ParsedParticipant } from "@/lib/sheet-parser";
 
-const DRAFT_KEY = "ss_next_draft_participants_v1";
+const DRAFT_KEY = "ss_next_draft_participants_v2";
 
 function loadDraft(): ParsedParticipant[] {
   if (typeof window === "undefined") return [];
@@ -27,7 +27,6 @@ export default function RegisterFormPage() {
   const [count, setCount] = useState<number>(() => loadDraft().length);
   const [displayName, setDisplayName] = useState("");
   const [note, setNote] = useState("");
-  const [wishlist, setWishlist] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submittedName, setSubmittedName] = useState<string | null>(null);
 
@@ -56,7 +55,6 @@ export default function RegisterFormPage() {
       {
         displayName: cleanName,
         note: note.trim().slice(0, 140),
-        wishlist: wishlist.trim().slice(0, 400),
       },
     ];
     try {
@@ -69,7 +67,6 @@ export default function RegisterFormPage() {
     setSubmittedName(cleanName);
     setDisplayName("");
     setNote("");
-    setWishlist("");
     playHolidayChime();
   };
 
@@ -95,7 +92,9 @@ export default function RegisterFormPage() {
         <div>
           <h1 className="section-title">{t.regFormTitle}</h1>
           <p className="section-sub" style={{ marginTop: 6 }}>
-            {t.regFormSubtitle}
+            {lang === "ar"
+              ? "سجّل اسمك لتدخل قرعة هدايا الكريسمس السرية."
+              : "Enter your name to join the Christmas Secret Santa draw."}
           </p>
         </div>
         <div className="storage-pill">
@@ -156,21 +155,6 @@ export default function RegisterFormPage() {
                   onChange={(e) => setNote(e.target.value)}
                 />
               </div>
-            </div>
-
-            <div className="field-group">
-              <label htmlFor="reg-wishlist" className="field-label">
-                {t.regWishlistLabel}
-              </label>
-              <textarea
-                id="reg-wishlist"
-                rows={3}
-                maxLength={400}
-                className="field-textarea"
-                placeholder={t.regWishlistPlaceholder}
-                value={wishlist}
-                onChange={(e) => setWishlist(e.target.value)}
-              />
             </div>
 
             <button
